@@ -202,7 +202,7 @@ footer .brand-name{color:#fff}
 .buy{position:sticky;top:88px;display:grid;gap:14px}
 @media(max-width:960px){.buy{position:static;order:-1}}
 .buy .price-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.old{font-size:14.5px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold-2);font-family:var(--f-body)}
+.old{font-size:14px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gold-2);font-family:var(--f-body);margin-inline-start:8px}
 .buy .big{font-family:var(--f-head);font-size:34px;line-height:1.1}
 .buy ul{list-style:none;padding:0;margin:4px 0;display:grid;gap:9px;font-size:14px;color:#3C4A56}
 .buy li{display:flex;gap:9px;align-items:flex-start}
@@ -349,6 +349,19 @@ footer .brand-name{color:#fff}
   .wrap{padding:0}
 }
 
+/* مجالات */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:980px){.cats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.cats{grid-template-columns:repeat(2,1fr)}}
+.cat{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px 16px 16px;border:1px solid var(--line);
+  border-radius:var(--r);background:#fff;transition:.18s}
+.cat:hover{border-color:var(--gold-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.cat-name{font-family:var(--f-head);font-size:15.5px;color:var(--ink)}
+.cat-line{font-size:12.5px;color:var(--muted);line-height:1.6}
+.cat-go{position:absolute;inset-block-start:14px;inset-inline-start:14px;color:var(--gold);font-size:13px;opacity:.7}
+.ex-badge{position:absolute;inset-block-start:12px;inset-inline-end:12px;background:rgba(255,255,255,.9);color:#0A1B2C;
+  font-size:11px;padding:2px 9px;border-radius:999px;font-weight:500}
+
 </style>
 </head>
 <body>
@@ -359,310 +372,83 @@ window.NOYA = {
   site: {
     name: "نويا أكاديمي",
     by: "من نويا",
-    tagline: "كورسات تبني الفهم، مش تحفظ",
+    tagline: "أكاديمية لكل اللي عنده حاجة يعلّمها",
     hero: {
-      kicker: "منصة كورسات عربية",
-      title: "تعلّم مع <em>د. هيام أيمن</em><br>بالطريقة اللي تفضل معاك",
-      lead: "شرح مرتب من أول الفكرة لآخر سؤال، وأوراق عمل وامتحانات على كل وحدة، وتقدر ترجع لأي درس في أي وقت. ومن أول درس هتلاقي نفسك فاهم، مش بس حافظ.",
-      cta: "اختار كورسك",
-      cta2: "شوف الكورسات"
+      kicker: "منصة مفتوحة للمدرسين",
+      title: "أكاديمية <em>نويا</em><br>لكل اللي عنده حاجة يعلّمها",
+      lead: "مدرس، مبرمج، رسام، كاتب، أي حد بيعمل حاجة كويس — يفتح كورسه هنا في مكان واحد مرتب. كل كورس بيتراجع قبل ما ينشر، والطالب بيلاقي شرح واضح وتدريب حقيقي.",
+      cta: "قدّم كورسك",
+      cta2: "شوف الأكاديمية"
     }
   },
+  settings: {
+    fee: 20,
+    review: "كل كورس بيتراجع قبل النشر"
+  },
+  categories: [
+    { id: "tech", name: "البرمجة والتقنية", line: "كود، تطبيقات، ذكاء اصطناعي" },
+    { id: "design", name: "التصميم", line: "واجهات، جرافيك، موشن" },
+    { id: "art", name: "الرسم والحرف", line: "رسم، خط، أعمال يدوية" },
+    { id: "science", name: "العلوم", line: "أحياء، كيمياء، فيزياء، رياضة" },
+    { id: "lang", name: "اللغات", line: "إنجليزي، عربي، لغات تانية" },
+    { id: "write", name: "الكتابة", line: "روايات، سيناريو، محتوى" },
+    { id: "biz", name: "الأعمال", line: "تسويق، مبيعات، إدارة" },
+    { id: "music", name: "الموسيقى والصوت", line: "عزف، تسجيل، مونتاج صوت" }
+  ],
   courses: [
     {
-      id: "bio3",
-      title: "الأحياء — الصف الثالث الثانوي",
-      stage: "ثالثة ثانوي",
-      subject: "أحياء",
-      tagline: "المنهج كامل بالشرح والحل: الدعامة والحركة، التنسيق الهرموني، التكاثر، والمناعة — بترتيب الكتاب، مع بنك أسئلة على كل درس.",
-      cover: "cell",
-      price: 1250,
-      oldPrice: 1500,
-      level: "منهج كامل",
-      teacher: "د. هيام أيمن",
-      learn: [
-        "تفسر كل شكل في الكتاب وتقدر ترسمه في الامتحان",
-        "تحل أسئلة النظام الجديد (اختيار من متعدد وأسئلة مقالية)",
-        "تربط كل عضو بتركيبه ووظيفته بدل الحفظ الأعمى",
-        "تراجع الوحدة في 20 دقيقة بملخص مرتب",
-        "تتابع تقدمك درس بدرس وتعرف إيه اللي محتاج ترجع له",
-        "تاخد شهادة إتمام باسمك في آخر الكورس"
-      ],
-      units: [
-        {
-          title: "الوحدة الأولى: الدعامة والحركة",
-          lessons: [
-            {
-              id: "b1l1", title: "الدعامة في الكائنات الحية", mins: 26, free: true,
-              body: [
-                ["p", "الدعامة هي اللي بتخلي الجسم محتفظ بشكله وقادر يقاوم الجاذبية والشد. في النبات بتقوم بيها الجدار الخلوي والأنسجة الداعمة، وفي الإنسان بيقوم بيها الهيكل."],
-                ["ul", ["الدعامة في النبات: جدار خلوي، تورغور الخلية، وأنسجة مثل الكولنشيمية والإسكلرنشيمية.", "الدعامة في الإنسان: هيكل محوري (جمجمة، عمود فقري، ضلوع، قص) وهيكل طرفي (أطراف علوية وسفلية).", "الغضروف: مرن، بيقلل الاحتكاك، وبيوزع الصدمات بين المفاصل."]],
-                ["callout", "أي سؤال عن الدعامة لازم تبدأ بنوع الكائن: نبات ولا حيوان؟ لأن الوسيلة بتختلف تمامًا."]
-              ]
-            },
-            {
-              id: "b1l2", title: "الهيكل المحوري والطرفي", mins: 31,
-              body: [
-                ["p", "الهيكل المحوري بيمثل العمود اللي الجسم كله متبني عليه، والطرفي هو اللي بيدّي الحركة والمدى. الفرق بينهم سؤال متكرر في الامتحان."],
-                ["ul", ["المحوري: 80 عظمة تقريبًا — الجمجمة، العمود الفقري، الضلوع، القص.", "الطرفي: 126 عظمة تقريبًا — الحزام الصدري والحوضي والأطراف.", "المفاصل: ليفية، غضروفية، زلالية، ولكل نوع مدى حركة مختلف."]],
-                ["callout", "احفظ الأرقام كتقدير تقريبي، والامتحان بيسأل عن الوظيفة أكتر من العدد."]
-              ],
-              quiz: [
-                { q: "أي الأنسجة التالية مسؤولة عن الدعامة في النبات؟", opts: ["الكولنشيمية", "النسيج العصبي", "النسيج الطلائي", "النسيج العضلي"], a: 0, why: "الكولنشيمية والإسكلرنشيمية أنسجة داعمة في النبات." },
-                { q: "الهيكل الطرفي في الإنسان يضم:", opts: ["الجمجمة والعمود الفقري", "الأطراف والحزامين الصدري والحوضي", "الضلوع والقص", "الجمجمة فقط"], a: 1, why: "الطرفي = الأطراف + حزام الكتف وحزام الحوض." }
-              ]
-            },
-            {
-              id: "b1l3", title: "العضلات وحركة الجسم", mins: 28,
-              body: [
-                ["p", "الحركة بتحصل لما العضلة تنقبض وتشد العظمة. العضلات الهيكلية بتشتغل في أزواج متضادة: واحدة تنقبض والتانية ترتخي."],
-                ["ul", ["العضلة الهيكلية: إرادية، متصلة بالعظام بالأوتار.", "العضلة الملساء: لا إرادية، في الأمعاء والأوعية.", "عضلة القلب: لا إرادية، أليافها متشابكة."]],
-                ["callout", "قاعدة سريعة: كل عضلة بتقدر تشد بس، مش تدفع — عشان كده الحركة محتاجة زوج."]
-              ]
-            }
-          ]
-        },
-        {
-          title: "الوحدة الثانية: التنسيق الهرموني",
-          lessons: [
-            {
-              id: "b2l1", title: "الغدد والهرمونات", mins: 24,
-              body: [
-                ["p", "الهرمون مادة كيميائية بتفرزها غدة، وبتأثر على عضو بعيد عنها. الفرق بينه وبين السيال العصبي إنه أبطأ وأطول تأثيرًا."],
-                ["ul", ["الغدة النخامية: تتحكم في معظم الغدد، وبتفرز هرمون النمو.", "الغدة الدرقية: الثيروكسين وعلاقته بالتمثيل الغذائي.", "البنكرياس: الأنسولين والجلوكاجون وتنظيم السكر."]]
-              ]
-            },
-            {
-              id: "b2l2", title: "تنظيم مستوى السكر في الدم", mins: 22,
-              body: [
-                ["p", "الجسم بيحافظ على السكر في مدى ضيق. الأنسولين بيخفضه والجلوكاجون بيرفعه، والاتنين من البنكرياس."],
-                ["ul", ["بعد الأكل: سكر الدم يعلى ← أنسولين ← دخول الجلوكوز للخلايا.", "في الصيام: سكر الدم يقل ← جلوكاجون ← تحلل الجليكوجين في الكبد."]],
-                ["callout", "اربط كل هرمون بالمصدر والهدف؛ ده اللي بيفرق بين إجابة كاملة وإجابة ناقصة."]
-              ],
-              quiz: [
-                { q: "الهرمون الذي يرفع مستوى الجلوكوز في الدم هو:", opts: ["الأنسولين", "الجلوكاجون", "الثيروكسين", "الأدرينالين فقط"], a: 1, why: "الجلوكاجون يحلل الجليكوجين ويرفع سكر الدم." }
-              ]
-            },
-            {
-              id: "b2l3", title: "الغدة النخامية والتحكم الهرموني", mins: 25,
-              body: [
-                ["p", "النخامية هي قائد الأوركسترا الهرمونية، وبتتأثر بدورها بمنطقة تحت المهاد في المخ."],
-                ["ul", ["الفص الأمامي: هرمون النمو، والهرمونات المنبهة للغدد.", "الفص الخلفي: يخزن ويفرز هرمونات صُنعت في تحت المهاد."]]
-              ]
-            }
-          ]
-        },
-        {
-          title: "الوحدة الثالثة: التكاثر",
-          lessons: [
-            {
-              id: "b3l1", title: "التكاثر اللاجنسي في النبات", mins: 27,
-              body: [
-                ["p", "التكاثر اللاجنسي بيعتمد على جزء واحد من النبات، وبينتج نسل مطابق للأصل وراثيًا. سريع، لكنه ما بيديش تنوع."],
-                ["ul", ["التكاثر الخضري: ساق أرضية، درنة، بصلة، ريزوم.", "التكاثر بالتبرعم في الخميرة.", "الأهمية: حفظ الصفات المرغوبة وإنتاج سريع."]]
-              ]
-            },
-            {
-              id: "b3l2", title: "التكاثر الجنسي في النبات", mins: 30,
-              body: [
-                ["p", "الزهرة هي عضو التكاثر. من المتك للوصمة، وبعد التلقيح والإخصاب بتتكون البذرة والثمرة."],
-                ["ul", ["الأجزاء: السبلات، البتلات، الأسدية (ذكرية)، الكربلة (أنثوية).", "التلقيح: ذاتي أو خلطي، وكل واحد له ميزة وعيب.", "بعد الإخصاب: الزيجوت ← جنين، والمبيض ← ثمرة."]]
-              ],
-              quiz: [
-                { q: "الجزء الذي يتحول إلى ثمرة بعد الإخصاب هو:", opts: ["المبيض", "المتك", "الوصمة", "السبلات"], a: 0, why: "المبيض يتحول إلى ثمرة، والبويضة إلى بذرة." }
-              ]
-            },
-            {
-              id: "b3l3", title: "التكاثر في الإنسان", mins: 33,
-              body: [
-                ["p", "الجهاز التناسلي في الإنسان بيعتمد على غدد بتنتج الأمشاج وهرمونات. التكاثر مرتبط بالتنسيق الهرموني اللي درسناه في الوحدة التانية."],
-                ["ul", ["المناسل: إنتاج الأمشاج والهرمونات.", "الدورة الشهرية ومراحلها.", "الإخصاب وتكوين الزيجوت."]]
-              ]
-            }
-          ]
-        },
-        {
-          title: "الوحدة الرابعة: المناعة",
-          lessons: [
-            {
-              id: "b4l1", title: "خطوط الدفاع في الجسم", mins: 25,
-              body: [
-                ["p", "الجسم عنده خطوط دفاع متدرجة: الحواجز الطبيعية، ثم المناعة العامة، ثم المناعة المتخصصة."],
-                ["ul", ["الخط الأول: الجلد والأغشية المخاطية.", "الخط الثاني: البلعمة والالتهاب والإنترفيرون.", "الخط الثالث: الأجسام المضادة والخلايا الليمفاوية."]]
-              ]
-            },
-            {
-              id: "b4l2", title: "المناعة المتخصصة والأجسام المضادة", mins: 32,
-              body: [
-                ["p", "الخلايا الليمفاوية B بتنتج أجسام مضادة، وT بتقتل الخلايا المصابة. الذاكرة المناعية هي سبب إن المرض ما بيرجعش بنفس القوة."],
-                ["ul", ["استجابة أولية أبطأ، واستجابة ثانوية أسرع وأقوى.", "التطعيم بيبني ذاكرة مناعية بدون مرض.", "الحساسية: استجابة مبالغ فيها لمادة غير ضارة."]]
-              ],
-              quiz: [
-                { q: "الخلايا التي تنتج الأجسام المضادة هي:", opts: ["الخلايا الليمفاوية B", "الخلايا الليمفاوية T", "الخلايا البلعمية", "كريات الدم الحمراء"], a: 0, why: "خلايا B تتحول إلى خلايا بلازمية تنتج الأجسام المضادة." },
-                { q: "الاستجابة المناعية الثانوية تتميز بأنها:", opts: ["أبطأ من الأولية", "أسرع وأقوى", "لا تحدث أبدًا", "تعتمد على البلعمة فقط"], a: 1, why: "بسبب خلايا الذاكرة المناعية." }
-              ]
-            },
-            {
-              id: "b4l3", title: "مراجعة الوحدة وبنك الأسئلة", mins: 40,
-              body: [
-                ["p", "مراجعة سريعة لكل مفاهيم المناعة، بعدها مجموعة أسئلة بنمط الامتحان مع الحل خطوة بخطوة."],
-                ["ul", ["خريطة مفاهيم الوحدة.", "20 سؤال اختيار من متعدد.", "5 أسئلة مقالية بنموذج إجابة."]]
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "sci1",
-      title: "العلوم المتكاملة — الصف الأول الثانوي",
-      stage: "أولى ثانوي",
-      subject: "علوم متكاملة",
-      tagline: "أساس قوي في المادة والطاقة والخلية، بشرح مبسط وربط بين العلوم المختلفة بدل الفصل بينها.",
-      cover: "flask",
-      price: 950,
-      oldPrice: 1100,
-      level: "منهج كامل",
-      teacher: "د. هيام أيمن",
-      learn: [
-        "تفهم المفاهيم الأساسية في المادة والطاقة",
-        "تربط بين الكيمياء والفيزياء والأحياء في موضوع واحد",
-        "تحل مسائل وأنت فاهم الخطوات، مش بالحفظ",
-        "تجهز لأول امتحان ثانوي بثقة"
-      ],
-      units: [
-        {
-          title: "الوحدة الأولى: المادة وخصائصها",
-          lessons: [
-            { id: "s1l1", title: "تركيب المادة", mins: 22, free: true,
-              body: [
-                ["p", "المادة مبنية من ذرات، والذرات من بروتونات ونيوترونات وإلكترونات. ترتيب الإلكترونات هو اللي بيفسر الخواص الكيميائية."],
-                ["ul", ["العدد الذري = عدد البروتونات.", "العدد الكتلي = بروتونات + نيوترونات.", "النظائر: نفس العنصر بعدد نيوترونات مختلف."]]
-              ]
-            },
-            { id: "s1l2", title: "الروابط الكيميائية", mins: 24,
-              body: [
-                ["p", "الروابط هي اللي بتخلي الذرات تفضل مع بعض. نوع الرابطة بيفسر ليه الملح بيدوب في الماء والزيت لأ."],
-                ["ul", ["أيونية: انتقال إلكترونات.", "تساهمية: مشاركة إلكترونات.", "فلزية: بحر إلكترونات."]]
-              ] }
-          ]
-        },
-        {
-          title: "الوحدة الثانية: الطاقة والخلية",
-          lessons: [
-            { id: "s2l1", title: "الطاقة وتحولاتها", mins: 20,
-              body: [
-                ["p", "الطاقة ما بتفنيش، بتتحول. وكل تحول فيه جزء بيفقد كحرارة."],
-                ["ul", ["صور الطاقة: حركة، وضع، كيميائية، حرارية.", "قانون حفظ الطاقة.", "الكفاءة في التحولات."]]
-              ] },
-            { id: "s2l2", title: "الخلية ووظائفها", mins: 26,
-              body: [
-                ["p", "الخلية وحدة البناء والوظيفة. كل عضية لها دور، والعملية كلها منظمة بغشاء منفذ اختياريًا."],
-                ["ul", ["النواة: المعلومات الوراثية.", "الميتوكوندريا: الطاقة.", "الرايبوسومات: بناء البروتين."]]
-              ] }
-          ]
-        }
-      ]
-    },
-    {
-      id: "nutr",
-      title: "التغذية الصحية — من غير حِرمان",
-      stage: "لكل الأعمار",
-      subject: "تغذية",
-      tagline: "كورس قصير وعملي: إزاي تاكل كويس في يومك العادي، وتظبط وجباتك من غير ما تحرم نفسك من حاجة بتحبها.",
-      cover: "leaf",
-      price: 400,
-      level: "مبتدئ",
-      teacher: "د. هيام أيمن",
-      learn: [
-        "تعرف احتياجك اليومي بشكل مبسط",
-        "تبني طبق متوازن من أي أكل متاح",
-        "تقرأ بطاقة المنتج وتعرف إيه المهم فيها",
-        "تخطط وجبات أسبوع كامل في نص ساعة"
-      ],
-      units: [
-        {
-          title: "الأساسيات",
-          lessons: [
-            { id: "n1l1", title: "المجموعات الغذائية", mins: 18, free: true,
-              body: [
-                ["p", "الأكل مش أرقام؛ هو مجموعات بتكمل بعض. لما تعرف دور كل مجموعة، تعرف تظبط يومك بنفسك."],
-                ["ul", ["بروتين: بناء وإصلاح.", "كاربوهيدرات: الطاقة الأساسية.", "دهون: هرمونات وامتصاص فيتامينات.", "فيتامينات وأملاح: تنظيم العمليات.", "مياه: كل حاجة."]]
-              ] },
-            { id: "n1l2", title: "بناء الطبق المتوازن", mins: 16,
-              body: [
-                ["p", "قاعدة بسيطة: نص الطبق خضار، ربع بروتين، ربع نشويات، ومعاهم معلقة دهون صحية."],
-                ["ul", ["حجم اليد تقدير عملي للحصة.", "الترتيب في الأكل بيفرق في الشبع.", "الأكل خارج البيت: اختيارات أسهل."]]
-              ],
-              quiz: [
-                { q: "أنسب تقسيم لطبق متوازن:", opts: ["نص خضار وربع بروتين وربع نشويات", "كله نشويات", "نص بروتين ونص دهون", "خضار فقط"], a: 0, why: "التقسيم ده بيوازن الشبع والطاقة والعناصر." }
-              ] }
-          ]
-        },
-        {
-          title: "التطبيق",
-          lessons: [
-            { id: "n2l1", title: "قراءة بطاقة المنتج", mins: 14,
-              body: [
-                ["p", "البطاقة بتقولك المكونات والقيم الغذائية. أول ثلاث مكونات هي الأكبر في المنتج."],
-                ["ul", ["المكونات مرتبة بالوزن.", "السكر بأسماء مختلفة.", "حجم الحصة مش الحزمة كلها."]]
-              ] },
-            { id: "n2l2", title: "خطة أسبوع كامل", mins: 20,
-              body: [
-                ["p", "خطة بسيطة أفضل من نظام صارم. اختار 5 وجبات بتعرف تعملها، ووزعهم على الأسبوع."],
-                ["ul", ["قايمة شراء واحدة.", "تحضير مسبق ليومين.", "مرونة في المناسبات."]]
-              ] }
-          ]
-        }
-      ]
-    },
-    {
-      id: "write",
-      title: "الكتابة والسيناريو — أول خطوة",
-      stage: "لكل الأعمار",
-      subject: "كتابة",
-      tagline: "من الفكرة للورقة: إزاي تبني شخصية، تكتب مشهد، وتخلي القارئ يكمل. كورس عملي بمهام قصيرة على كل درس.",
+      id: "example",
+      example: true,
+      title: "مثال توضيحي — إزاي تطلع كورس من الفكرة للنشر",
+      stage: "للمدرسين",
+      subject: "دليل المنصة",
+      tagline: "ده كورس توضيحي صغير على المنصة، بيوريك شكل الدرس والامتحان والشهادة. بيتشال من لوحة الإدارة في أي وقت.",
       cover: "pen",
-      price: 350,
-      level: "مبتدئ",
-      teacher: "د. هيام أيمن",
+      price: 0,
+      level: "مثال",
+      teacher: "فريق نويا",
       learn: [
-        "تلاقي فكرة قابلة للكتابة مش مجرد خاطر",
-        "تبني شخصية لها هدف وعقبة",
-        "تكتب مشهد كامل بحوار طبيعي",
-        "تعدل نصك بنفسك بدل ما تستنى رأي حد"
+        "تختار موضوع كورس ليه ناس مستعدة تدفع",
+        "تقسّم كورسك لوحدات ودروس من غير ما تتوه",
+        "تكتب درس أول يجذب الطالب يكمل",
+        "تحدد سعر عادل وتشرح للطالب هو بياخد إيه"
       ],
       units: [
         {
-          title: "الأساسيات",
+          title: "الوحدة الأولى: قبل ما تبدأ",
           lessons: [
-            { id: "w1l1", title: "من الفكرة للحكاية", mins: 17, free: true,
+            { id: "e1", title: "اختار موضوع يبيع", mins: 12, free: true,
               body: [
-                ["p", "الفكرة مش حكاية. الحكاية بتبدأ لما يكون فيه حد عايز حاجة، وفيه حاجة واقفة في طريقه."],
-                ["ul", ["الرغبة: إيه اللي البطل عايزه؟", "العقبة: إيه اللي مانعه؟", "الثمن: إيه اللي هيخسره؟"]]
+                ["p", "الكورس الناجح بيحل مشكلة واضحة لناس محددة. مش «كورس برمجة»، لكن «تطبيق أوردرات لمطعم صغير من غير ما تكتب سيرفر»."],
+                ["ul", ["اكتب في سطر: مين اللي هيدفع وإيه اللي هيقدر يعمله بعد الكورس.", "شوف المنافسين، وخد منهم الشكل وسيب المحتوى ليك.", "ابدأ بموضوع إنت شغال فيه فعلًا، مش حاجة قريتها بس."]],
+                ["callout", "لو مش قادر توصف النتيجة في سطر واحد، الفكرة لسه واسعة."]
               ] },
-            { id: "w1l2", title: "بناء الشخصية", mins: 19,
+            { id: "e2", title: "قسّم الكورس لوحدات", mins: 14,
               body: [
-                ["p", "الشخصية القوية بتتعرف من اختياراتها وقت الضغط، مش من وصف شكلها."],
-                ["ul", ["هدف واضح.", "خوف حقيقي.", "تناقض صغير يخليها إنسان."]]
-              ],
-              quiz: [
-                { q: "أقوى طريقة تعرّف بيها شخصية هي:", opts: ["وصف شكلها", "اختياراتها وقت الضغط", "عدد صفحاتها", "اسمها"], a: 1, why: "الاختيار تحت الضغط يكشف الشخصية أكتر من الوصف." }
+                ["p", "الوحدة مهمة واحدة، والدرس فكرة واحدة. لو الدرس محتاج عنوانين، يبقى درسين."],
+                ["ul", ["٤ لـ ٦ وحدات في الكورس المتوسط.", "٣ لـ ٥ دروس في الوحدة.", "كل درس ١٥ لـ ٣٠ دقيقة، وبعده تدريب قصير."]],
+                ["callout", "الترتيب من السهل للصعب، ومن اللي يعرفه الطالب للي ما يعرفهوش."]
               ] }
           ]
         },
         {
-          title: "المشهد",
+          title: "الوحدة الثانية: النشر والتسعير",
           lessons: [
-            { id: "w2l1", title: "كتابة مشهد كامل", mins: 21,
+            { id: "e3", title: "اكتب درسك الأول", mins: 16,
               body: [
-                ["p", "المشهد وحدة بناء الحكاية: مكان، رغبة، عائق، وتحول. لو مفيش تحول، المشهد مش لازم."],
-                ["ul", ["افتح في نص الكلام.", "خلي الحوار يشتغل بدل الشرح.", "اقفل المشهد على تغيير."]]
+                ["p", "الدرس الأول هو اللي بيبيع الكورس كله. خليه مجاني، وخليه يخلص بحاجة الطالب يقدر يعملها بنفسه."],
+                ["ul", ["ابدأ بالنتيجة اللي هيطلع بيها.", "شرح قصير، مثال، وبعدها تمرين.", "اقفل الدرس بسؤال بيجهزه للدرس اللي بعده."]]
+              ],
+              quiz: [
+                { q: "أحسن حاجة تحطها في آخر الدرس الأول المجاني؟", opts: ["إعلان عن كورساتك التانية", "تمرين صغير الطالب يعمله بنفسه", "قايمة أسعار", "شكر وتقدير"], a: 1, why: "التمرين بيخلي الطالب يحس إنه اتعلم حاجة فعلًا، وده أقوى دافع يكمل." }
               ] },
-            { id: "w2l2", title: "المراجعة والتعديل", mins: 15,
+            { id: "e4", title: "سعّر كورسك", mins: 13,
               body: [
-                ["p", "الكتابة الأولى مسودة. التعديل هو الشغل الحقيقي: احذف، اربط، واسأل كل جملة إيه وظيفتها."],
-                ["ul", ["احذف أول فقرة غالبًا.", "استبدل الصفة بالفعل.", "اقرأ بصوت عالي."]]
+                ["p", "السعر مش رقم عشوائي؛ هو مقابل نتيجة. احسب ساعات شغلك، وقارن بكورسات شبهك، وسيب مساحة لخصم أول دفعة."],
+                ["ul", ["قارن ٣ كورسات شبهك على الأقل.", "سعر أعلى مع شهادة ومتابعة مقبول.", "خصم أول ٢٠ طالب أسهل من سعر منخفض دايمًا."]]
+              ],
+              quiz: [
+                { q: "قبل ما تحدد السعر، لازم تعرف:", opts: ["عدد أصدقائك", "أسعار كورسات شبه كورسك", "لون الغلاف", "طول الفيديو"], a: 1, why: "السعر ليه سوق، والسوق بيتبني على بدائل الطالب." }
               ] }
           ]
         }
@@ -684,9 +470,12 @@ window.NOYA = {
   NA.LS = LS;
 
   NA.data = function () { return LS.get("data", window.NOYA); };
-  NA.courses = function () { return NA.data().courses || []; };
-  NA.course = function (id) { return NA.courses().find(c => c.id === id); };
-  NA.lessons = function (c) { const out = []; (c.units || []).forEach((u, ui) => (u.lessons || []).forEach((l, li) => out.push({ ...l, unit: ui, index: out.length, unitTitle: u.title }))); return out; };
+  NA.courses = function () { return (NA.data().courses || []).filter(c => !c.example); };
+  NA.example = function () { return (NA.data().courses || []).find(c => c.example); };
+  NA.course = function (id) { return (NA.data().courses || []).find(c => c.id === id); };
+  NA.cats = () => NA.data().categories || [];
+  NA.settings = () => NA.data().settings || { fee: 20 };
+  NA.lessons = function (c) { const out = []; (c.units || []).forEach((u, ui) => (u.lessons || []).forEach((l) => out.push({ ...l, unit: ui, index: out.length, unitTitle: u.title }))); return out; };
   NA.lesson = function (c, id) { return NA.lessons(c).find(l => l.id === id); };
 
   NA.profile = () => LS.get("profile", { name: "" });
@@ -704,17 +493,17 @@ window.NOYA = {
   NA.saveQuiz = function (cid, lid, score, total) {
     const p = NA.progress(); const cp = p[cid] || { done: [], quiz: {} };
     cp.quiz = cp.quiz || {}; cp.quiz[lid] = { score, total, at: Date.now() };
-    if (score >= Math.ceil(total * 0.6)) NA.markDone(cid, lid); else { p[cid] = cp; LS.set("progress", p); }
-    p[cid] = p[cid] || cp; LS.set("progress", p);
+    p[cid] = cp; LS.set("progress", p);
+    if (score >= Math.ceil(total * 0.6)) NA.markDone(cid, lid);
   };
   NA.pct = function (c) { const all = NA.lessons(c).length || 1; const d = NA.cprog(c.id).done.filter(x => NA.lesson(c, x)).length; return Math.round(d / all * 100); };
 
   NA.codes = () => LS.get("codes", []);
   NA.redeem = function (code) {
     const c = (code || "").trim().toUpperCase();
-    const hit = NA.codes().find(x => x.code === c && !x.used);
+    const list = NA.codes(); const hit = list.find(x => x.code === c && !x.used);
     if (!hit) return null;
-    const list = NA.codes(); hit.used = true; LS.set("codes", list); NA.enroll(hit.course);
+    hit.used = true; LS.set("codes", list); NA.enroll(hit.course);
     return hit;
   };
   NA.genCode = function (cid) {
@@ -722,6 +511,13 @@ window.NOYA = {
     const code = "NY-" + rnd() + "-" + rnd();
     const list = NA.codes(); list.push({ code, course: cid, used: false, at: Date.now() }); LS.set("codes", list);
     return code;
+  };
+
+  NA.apps = () => LS.get("apps", []);
+  NA.addApp = function (a) {
+    const list = NA.apps();
+    list.push({ ...a, id: "ap" + Date.now().toString(36), at: Date.now(), status: "قيد المراجعة" });
+    LS.set("apps", list);
   };
 
   NA.ar = v => String(v).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -753,15 +549,11 @@ window.NOYA = {
       <circle cx="246" cy="142" r="34" fill="none" stroke="#F0E2C6" stroke-width="1.3"/>
       <circle cx="246" cy="142" r="9" fill="#B4843C" opacity=".8"/>
       <ellipse cx="168" cy="108" rx="26" ry="12" fill="none" stroke="#F0E2C6" stroke-width="1.1" transform="rotate(-24 168 108)"/>
-      <ellipse cx="318" cy="196" rx="24" ry="11" fill="none" stroke="#F0E2C6" stroke-width="1.1" transform="rotate(18 318 196)"/>
-      <ellipse cx="300" cy="96" rx="18" ry="9" fill="none" stroke="#F0E2C6" stroke-width="1" transform="rotate(40 300 96)"/>
-      <path d="M150 200 q30 26 62 18" fill="none" stroke="#B4843C" stroke-width="1" opacity=".7"/>
-      <circle cx="150" cy="200" r="3" fill="#D8B678"/><circle cx="212" cy="218" r="2.4" fill="#D8B678"/>`,
+      <ellipse cx="318" cy="196" rx="24" ry="11" fill="none" stroke="#F0E2C6" stroke-width="1.1" transform="rotate(18 318 196)"/>`,
     flask: `<path d="M212 74 h56 v46 l40 92 a16 16 0 0 1 -15 22 h-106 a16 16 0 0 1 -15 -22 l40 -92z" fill="none" stroke="#D8B678" stroke-width="1.5"/>
       <path d="M198 176 h84" stroke="#F0E2C6" stroke-width="1" opacity=".6"/>
       <path d="M204 190 h72 a14 14 0 0 1 -13 18 h-46 a14 14 0 0 1 -13 -18z" fill="#B4843C" opacity=".35"/>
       <circle cx="232" cy="200" r="4" fill="#F0E2C6" opacity=".8"/><circle cx="256" cy="196" r="3" fill="#F0E2C6" opacity=".6"/>
-      <path d="M228 96 h24" stroke="#F0E2C6" stroke-width="1" opacity=".5"/>
       <circle cx="300" cy="104" r="7" fill="none" stroke="#B4843C" stroke-width="1" opacity=".8"/>
       <circle cx="180" cy="126" r="4.5" fill="none" stroke="#B4843C" stroke-width="1" opacity=".7"/>`,
     leaf: `<path d="M240 236 C240 168 188 96 132 88 C124 152 172 220 240 236z" fill="none" stroke="#D8B678" stroke-width="1.5"/>
@@ -774,7 +566,12 @@ window.NOYA = {
       <path d="M248 200 l-14 28 h28z" fill="#B4843C" opacity=".55"/>
       <path d="M196 110 h104" stroke="#F0E2C6" stroke-width="1" opacity=".5"/>
       <path d="M150 120 q-22 34 0 66" fill="none" stroke="#B4843C" stroke-width="1" opacity=".6"/>
-      <path d="M346 120 q22 34 0 66" fill="none" stroke="#B4843C" stroke-width="1" opacity=".6"/>`
+      <path d="M346 120 q22 34 0 66" fill="none" stroke="#B4843C" stroke-width="1" opacity=".6"/>`,
+    code: `<path d="M186 110 l-52 40 l52 40" fill="none" stroke="#D8B678" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M294 110 l52 40 l-52 40" fill="none" stroke="#D8B678" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M262 92 l-44 116" stroke="#F0E2C6" stroke-width="1.2" opacity=".75"/>`,
+    brush: `<path d="M300 92 c-40 10 -84 54 -96 92 c-4 14 6 24 20 20 c38 -12 82 -56 92 -96z" fill="none" stroke="#D8B678" stroke-width="1.4"/>
+      <path d="M204 204 c-14 8 -22 22 -18 36 c14 4 28 -4 36 -18" fill="none" stroke="#F0E2C6" stroke-width="1.1" opacity=".8"/>`
   };
   NA.art = function (key, label) {
     const shapes = ART[key] || ART.cell;
@@ -795,7 +592,6 @@ window.NOYA = {
     <circle cx="24" cy="24" r="3" fill="#B4843C" opacity=".9"/></svg>`;
 
   NA.shell = function (page, html) {
-    const p = NA.profile();
     return `<header class="top"><div class="wrap top-in">
       <a class="brand" href="#/" aria-label="نويا أكاديمي">
         ${mark}<span><span class="brand-name">نويا أكاديمي</span><span class="brand-sub">NOYA ACADEMY</span></span>
@@ -803,10 +599,10 @@ window.NOYA = {
       <nav>
         <a href="#/courses" class="${page === "courses" ? "on" : ""}">الكورسات</a>
         <a href="#/teachers" class="${page === "teachers" ? "on" : ""}">للمدرسين</a>
-        <a href="#/about" class="${page === "about" ? "on" : ""}">عن المنصة</a>
+        <a href="#/about" class="${page === "about" ? "on" : ""}">عن الأكاديمية</a>
         <a href="#/my" class="${page === "my" ? "on" : ""}">حسابي</a>
       </nav>
-      <a class="btn sm gold hide-sm" href="#/courses">ابدأ الآن</a>
+      <a class="btn sm gold hide-sm" href="#/teachers">قدّم كورسك</a>
       <button class="menu-btn" id="menuBtn" aria-label="القائمة">
         <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 1h18M0 7h18M0 13h18"/></svg>
       </button>
@@ -814,8 +610,8 @@ window.NOYA = {
     <div class="sheet" id="sheet"><div class="sheet-in">
       <div class="brand" style="margin-bottom:14px">${mark}<span class="brand-name">نويا أكاديمي</span></div>
       <a href="#/">الرئيسية</a><a href="#/courses">الكورسات</a><a href="#/teachers">للمدرسين</a>
-      <a href="#/about">عن المنصة</a><a href="#/my">حسابي</a>
-      <div style="margin-top:auto"><a class="btn block gold" href="#/courses">ابدأ الآن</a></div>
+      <a href="#/about">عن الأكاديمية</a><a href="#/my">حسابي</a>
+      <div style="margin-top:auto"><a class="btn block gold" href="#/teachers">قدّم كورسك</a></div>
     </div></div>
     <main id="app">${html}</main>
     ${NA.footer()}
@@ -827,12 +623,12 @@ window.NOYA = {
       <div class="fg">
         <div>
           <div class="brand" style="margin-bottom:12px">${mark}<span><span class="brand-name">نويا أكاديمي</span><span class="brand-sub">NOYA ACADEMY</span></span></div>
-          <p class="small" style="max-width:34ch;color:#93A3B1;line-height:1.9">منصة كورسات عربية تابعة لشركة نويا. شرح مرتب، تدريب حقيقي، وشهادة باسمك في آخر كل كورس.</p>
+          <p class="small" style="max-width:36ch;color:#93A3B1;line-height:1.9">أكاديمية عربية تابعة لشركة نويا، بتجمع كورسات من مدرسين ومحترفين في مكان واحد. كل كورس بيتراجع قبل النشر.</p>
         </div>
         <div><h4>المنصة</h4>
-          <a href="#/courses">الكورسات</a><a href="#/teachers">للمدرسين</a><a href="#/about">عن المنصة</a><a href="#/my">حسابي</a></div>
+          <a href="#/courses">الكورسات</a><a href="#/teachers">للمدرسين</a><a href="#/about">عن الأكاديمية</a><a href="#/my">حسابي</a></div>
         <div><h4>تواصل</h4>
-          <a href="#/about">الأسئلة الشائعة</a><a href="#/my">شهاداتي</a>
+          <a href="#/about">الأسئلة الشائعة</a><a href="#/teachers">قدّم كورسك</a>
           <a href="#/admin" style="opacity:.35;font-size:12px">الإدارة</a></div>
       </div>
       <div class="fbottom"><span>© ٢٠٢٦ نويا — صُمم بواسطة هيام أيمن</span>
@@ -847,92 +643,91 @@ window.NOYA = {
       b.onclick = () => s.classList.add("open");
       s.onclick = e => { if (e.target === s) s.classList.remove("open"); };
     }
-    document.querySelectorAll('#sheet a').forEach(a => a.addEventListener("click", () => s && s.classList.remove("open")));
+    document.querySelectorAll("#sheet a").forEach(a => a.addEventListener("click", () => s && s.classList.remove("open")));
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   NA.toast = function (msg) {
     const t = document.getElementById("toast"); if (!t) return;
     t.textContent = msg; t.classList.add("show");
-    clearTimeout(NA._tt); NA._tt = setTimeout(() => t.classList.remove("show"), 2600);
+    clearTimeout(NA._tt); NA._tt = setTimeout(() => t.classList.remove("show"), 2800);
   };
 
-  /* ---------- الصفحة الرئيسية ---------- */
+  /* ---------- الرئيسية ---------- */
   NA.home = function () {
-    const d = NA.data(), h = d.site.hero, cs = NA.courses();
-    const featured = cs.slice(0, 3);
+    const h = NA.data().site.hero, cats = NA.cats(), ex = NA.example(), cs = NA.courses();
     return `<section class="hero"><div class="wrap hero-grid">
       <div>
         <span class="eyebrow">${NA.esc(h.kicker)}</span>
         <h1>${h.title}</h1>
         <p class="lead">${NA.esc(h.lead)}</p>
         <div class="hero-actions">
-          <a class="btn gold" href="#/courses">${NA.esc(h.cta)}</a>
-          <a class="btn ghost" href="#/course/bio3">شوف كورس الأحياء</a>
+          <a class="btn gold" href="#/teachers">${NA.esc(h.cta)}</a>
+          <a class="btn ghost" href="#/courses">${NA.esc(h.cta2)}</a>
         </div>
         <div class="hero-facts">
-          <div><b>${NA.ar(cs.length)} كورسات</b>لكل المستويات</div>
-          <div><b>${NA.ar(NA.totalMins(NA.course("bio3")))} دقيقة</b>شرح وحل</div>
-          <div><b>شهادة باسمك</b>في آخر كل كورس</div>
+          <div><b>${NA.ar(cats.length)} مجالات</b>من التقنية للفنون</div>
+          <div><b>مراجعة قبل النشر</b>لكل كورس</div>
+          <div><b>${NA.ar(NA.settings().fee)}٪</b>نسبة المنصة</div>
         </div>
       </div>
       <div class="hero-art">
         <div class="frame">${NA.art("hero", "رسم توضيحي: خلية وشريط وراثي")}</div>
         <div class="float"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B4843C" stroke-width="1.6"><path d="M20 6 9 17l-5-5"/></svg>
-          <span><b>درس مجاني كامل</b><br><span class="muted small">افتح أول درس وشوف الشرح</span></span></div>
+          <span><b>٤ خطوات وتنشر</b><br><span class="muted small">قدّم كورسك، راجعه معانا، وانشر</span></span></div>
       </div>
     </div></section>
 
     <section class="band"><div class="wrap">
       <div class="sec-head">
-        <div><div class="sec-num">٠١ — الكورسات</div><h2>اختار اللي يناسبك</h2>
-          <p>كل كورس مبني على وحدات الكتاب، ومع كل درس ملخص وامتحان قصير يقولك إنت فهمت ولا لأ.</p></div>
-        <a class="link" href="#/courses">كل الكورسات</a>
+        <div><div class="sec-num">٠١ — المجالات</div><h2>أكاديمية لكل حاجة بتتعلم</h2>
+          <p>كل مجال بمساره؛ الطالب يلاقي اللي بيدور عليه، والمدرّس يلاقي مكانه.</p></div>
+        <a class="link" href="#/courses">الكورسات</a>
       </div>
-      <div class="courses">${featured.map(NA.courseCard).join("")}</div>
+      <div class="cats">${cats.map(c => `<a class="cat" href="#/courses?cat=${c.id}">
+        <span class="cat-name">${NA.esc(c.name)}</span><span class="cat-line">${NA.esc(c.line)}</span>
+        <span class="cat-go">→</span></a>`).join("")}</div>
     </div></section>
 
     <section class="band alt"><div class="wrap">
-      <div class="sec-head"><div><div class="sec-num">٠٢ — الطريقة</div><h2>إزاي الكورس بيمشي</h2></div></div>
+      <div class="sec-head"><div><div class="sec-num">٠٢ — للمدرسين</div><h2>إزاي كورسك ينشر على نويا</h2>
+        <p>مفيش لجنة معقدة. ٤ خطوات واضحة، ونسبة المنصة معلنة من الأول.</p></div>
+        <a class="link" href="#/teachers">التفاصيل والشروط</a></div>
       <div class="steps">
-        <div class="step"><div class="n">٠١</div><h3>اختار واشترك</h3>
-          <p>افتح صفحة الكورس، شوف المنهج والدروس، وبعدها اشترك بكود التفعيل أو بالكورس المجاني.</p></div>
-        <div class="step"><div class="n">٠٢</div><h3>اتفرج وحل</h3>
-          <p>كل درس فيه شرح مكتوب ورسم توضيحي، وبعده امتحان قصير على نفس الدرس. تقدمك بيتحفظ لوحده.</p></div>
-        <div class="step"><div class="n">٠٣</div><h3>اقفل الكورس بشهادة</h3>
-          <p>لما تخلص دروس الكورس، شهادتك بتتفتح باسمك وبتقدر تطبعها أو تحتفظ بيها.</p></div>
+        <div class="step"><div class="n">٠١</div><h3>قدّم كورسك</h3>
+          <p>اسمك، مجالك، عنوان الكورس ووصفه، والسعر اللي تشوفه مناسب. دقيقتين وخلاص.</p></div>
+        <div class="step"><div class="n">٠٢</div><h3>مراجعة سريعة</h3>
+          <p>بنشوف المحتوى والجودة والأسعار، وبنرد عليك بملاحظات لو محتاج تعديل.</p></div>
+        <div class="step"><div class="n">٠٣</div><h3>انشر وابدأ</h3>
+          <p>كورسك يظهر باسمك في الأكاديمية، والطلبة يشتركوا بكود التفعيل.</p></div>
       </div>
+      <div class="center" style="margin-top:30px"><a class="btn gold" href="#/teachers">ابدأ تقديم كورسك</a></div>
     </div></section>
 
-    <section class="band"><div class="wrap teacher">
-      <div class="teacher-card">
-        <h3>د. هيام أيمن</h3>
-        <div class="role">مدرسة أحياء وعلوم — مؤسِّسة نويا</div>
-        <ul>
-          <li>شرح الأحياء والعلوم المتكاملة للمرحلة الثانوية</li>
-          <li>محتوى مبني على المنهج الرسمي وبنك أسئلة متجدد</li>
-          <li>كاتبة وسيناريست — كورس الكتابة من خبرتها العملية</li>
-        </ul>
-      </div>
-      <div class="teacher-copy">
-        <h2>الشرح مش سباق حفظ</h2>
-        <p>الطريقة هنا بسيطة: تفهم الفكرة الأول، تشوف الرسمة، وبعدها تجرب تحل. لو غلطت، الامتحان بيقولك ليه، مش بس إن الإجابة غلط.</p>
-        <p>وكل درس مكتوب بصيغة تقدر ترجع لها قبل الامتحان في دقايق، من الموبايل أو اللابتوب.</p>
-        <a class="btn ghost" href="#/about">اعرف أكتر عن المنصة</a>
-      </div>
+    <section class="band"><div class="wrap">
+      <div class="sec-head"><div><div class="sec-num">٠٣ — الكورسات</div><h2>الكورسات المنشورة</h2></div></div>
+      ${cs.length ? `<div class="courses">${cs.map(NA.courseCard).join("")}</div>`
+        : `<div class="empty">
+            <b>لسه مفيش كورسات منشورة — كن أول مدرّس</b>
+            <span class="muted small" style="display:block;max-width:44ch;margin:0 auto 18px">الأكاديمية بتفتح بابها الأول للمدرسين. أول كورس ينشر هيبقى في الصفحة دي باسم صاحبه.</span>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              <a class="btn gold" href="#/teachers">قدّم كورسك</a>
+              ${ex ? `<a class="btn ghost" href="#/course/${ex.id}">شوف شكل الكورس (مثال)</a>` : ""}
+            </div>
+          </div>`}
     </div></section>`;
   };
 
   NA.courseCard = function (c) {
     const n = NA.lessons(c).length, enrolled = NA.isEnrolled(c.id), pct = NA.pct(c);
     return `<a class="ccard" href="#/course/${c.id}">
-      <div class="cover">${NA.art(c.cover, c.title)}</div>
+      <div class="cover">${NA.art(c.cover, c.title)}${c.example ? '<span class="ex-badge">مثال</span>' : ""}</div>
       <div class="body">
         <span class="chip">${NA.esc(c.stage)}</span>
         <h3>${NA.esc(c.title)}</h3>
         <div class="meta"><span>${NA.ar(n)} درس</span><span>${NA.mins(NA.totalMins(c))}</span><span>${NA.esc(c.level)}</span></div>
         <div class="foot">
-          <span class="price">${c.price === 0 ? '<span class="free">مجاني</span>' : NA.money(c.price) + (c.oldPrice ? ` <span class="old">${NA.money(c.oldPrice)}</span>` : "")}</span>
+          <span class="price">${c.price === 0 ? '<span class="free">مجاني</span>' : NA.money(c.price) + (c.oldPrice ? ` <span class="old">${NA.ar(c.oldPrice.toLocaleString("en-US"))}</span>` : "")}</span>
           ${enrolled ? `<span class="chip line">تقدمك ${NA.ar(pct)}٪</span>` : `<span class="link">التفاصيل</span>`}
         </div>
       </div></a>`;
@@ -940,38 +735,48 @@ window.NOYA = {
 
   /* ---------- الكتالوج ---------- */
   NA.catalog = function () {
-    const cs = NA.courses();
+    const cs = NA.courses(), cats = NA.cats(), ex = NA.example();
     return `<div class="wrap">
       <div class="page-head"><div class="sec-num">الكورسات</div><h1>كل الكورسات</h1>
-        <p>${NA.ar(cs.length)} كورسات — اختار بالمادة أو المرحلة، أو دوّر باسم الكورس.</p></div>
+        <p>${cs.length ? NA.ar(cs.length) + " كورسات منشورة" : "الأكاديمية لسه بتفتح. الكورسات بتظهر هنا أول ما تنشر"}</p></div>
       <div class="filters">
         <div class="search">
           <input type="search" id="q" placeholder="دوّر على كورس…" aria-label="بحث">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </div>
-        <button class="fpill on" data-stage="all">الكل</button>
-        ${[...new Set(cs.map(c => c.stage))].map(s => `<button class="fpill" data-stage="${NA.esc(s)}">${NA.esc(s)}</button>`).join("")}
+        <button class="fpill on" data-cat="all">الكل</button>
+        ${cats.map(c => `<button class="fpill" data-cat="${c.id}">${NA.esc(c.name)}</button>`).join("")}
       </div>
-      <div class="courses" id="grid" style="padding-bottom:70px">${cs.map(NA.courseCard).join("")}</div>
+      <div class="courses" id="grid" style="padding-bottom:20px">${cs.length ? cs.map(NA.courseCard).join("") : ""}</div>
+      <div id="emptyBox" ${cs.length ? 'class="hidden"' : ""}>
+        <div class="empty" style="margin-bottom:60px">
+          <b>لسه مفيش كورسات منشورة</b>
+          <span class="muted small" style="display:block;max-width:46ch;margin:0 auto 18px">المكان ده محجوز لأول مدرّس ينشر على نويا. مفيش كورسات وهمية ولا مدرسين تجريبيين.</span>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <a class="btn gold" href="#/teachers">قدّم كورسك</a>
+            ${ex ? `<a class="btn ghost" href="#/course/${ex.id}">شوف شكل الكورس (مثال)</a>` : ""}
+          </div>
+        </div>
+      </div>
     </div>`;
   };
 
   NA.bindCatalog = function () {
-    const q = document.getElementById("q"), grid = document.getElementById("grid");
+    const q = document.getElementById("q"), grid = document.getElementById("grid"), box = document.getElementById("emptyBox");
     if (!q) return;
-    let stage = "all";
+    let cat = "all";
     const draw = () => {
       const t = q.value.trim();
       const list = NA.courses().filter(c =>
-        (stage === "all" || c.stage === stage) &&
-        (!t || (c.title + " " + c.subject + " " + c.stage).includes(t)));
-      grid.innerHTML = list.length ? list.map(NA.courseCard).join("")
-        : `<div class="empty" style="grid-column:1/-1"><b>مفيش كورس بالاسم ده</b><span class="muted">جرّب كلمة تانية أو شيل الفلتر.</span></div>`;
+        (cat === "all" || c.subject === cat) &&
+        (!t || (c.title + " " + (c.subject || "") + " " + c.stage).includes(t)));
+      grid.innerHTML = list.map(NA.courseCard).join("");
+      if (box) box.classList.toggle("hidden", list.length > 0);
     };
     q.oninput = draw;
     document.querySelectorAll(".fpill").forEach(b => b.onclick = () => {
       document.querySelectorAll(".fpill").forEach(x => x.classList.remove("on"));
-      b.classList.add("on"); stage = b.dataset.stage; draw();
+      b.classList.add("on"); cat = b.dataset.cat; draw();
     });
   };
 })();
@@ -992,6 +797,7 @@ window.NOYA = {
     const firstFree = lessons.find(l => l.free) || lessons[0];
     return `<section class="cband"><div class="wrap">
       <div class="crumb"><a href="#/courses">الكورسات</a> <span>/</span> <span>${NA.esc(c.stage)}</span></div>
+      ${c.example ? '<span class="chip" style="background:rgba(255,255,255,.14);color:#F3E7CE;margin-bottom:12px">كورس توضيحي — مش كورس حقيقي</span>' : ""}
       <h1>${NA.esc(c.title)}</h1>
       <p class="tag">${NA.esc(c.tagline)}</p>
       <div class="metas">
@@ -1003,6 +809,7 @@ window.NOYA = {
     </div></section>
     <div class="wrap cbody">
       <div>
+        ${c.example ? `<div class="callout" style="margin:0 0 22px">ده كورس توضيحي عشان تشوف شكل الدرس والامتحان والشهادة على المنصة. مش تابع لمدرّس حقيقي، وبيتشال من لوحة الإدارة في أي وقت.</div>` : ""}
         <div class="panel" style="margin-bottom:22px">
           <h3>هتتعلم إيه في الكورس</h3>
           <ul class="learn">${(c.learn || []).map(x => `<li>${check}<span>${NA.esc(x)}</span></li>`).join("")}</ul>
@@ -1023,8 +830,8 @@ window.NOYA = {
           </div>`;
         }).join("")}</div>
         <div class="panel" style="margin-top:26px">
-          <h3>عن المدرّسة</h3>
-          <p class="small" style="color:#3C4A56;line-height:1.95">د. هيام أيمن — مدرسة أحياء وعلوم للمرحلة الثانوية، ومؤسِّسة نويا. بتبني الكورس على وحدات المنهج، وبتحل معاك نماذج الامتحانات خطوة بخطوة.</p>
+          <h3>عن المدرّس</h3>
+          <p class="small" style="color:#3C4A56;line-height:1.95">${NA.esc(c.teacher || "—")}${c.example ? " — الفريق اللي بيجهز المنصة." : ""}</p>
         </div>
       </div>
       <aside class="buy">
@@ -1272,52 +1079,114 @@ window.NOYA = {
     </div>`;
   };
 
-  /* ---------- عن المنصة / للمدرسين ---------- */
+  /* ---------- عن الأكاديمية / للمدرسين / التقديم ---------- */
   NA.aboutPage = function () {
+    const s = NA.settings();
     return `<div class="wrap" style="padding-bottom:80px">
-      <div class="page-head"><div class="sec-num">عن المنصة</div><h1>نويا أكاديمي</h1>
-        <p>منصة كورسات عربية من شركة نويا، بتبدأ بكورسات د. هيام أيمن في الأحياء والعلوم والكتابة.</p></div>
+      <div class="page-head"><div class="sec-num">عن الأكاديمية</div><h1>نويا أكاديمي</h1>
+        <p>أكاديمية عربية من شركة نويا، بتجمع كورسات من مدرسين ومحترفين في مكان واحد مرتب.</p></div>
       <div class="cbody" style="grid-template-columns:1.4fr .9fr">
         <div>
           <div class="panel"><h3>الفكرة</h3>
-            <p style="color:#3C4A56;line-height:2;font-size:15px">الشرح هنا مبني على الفهم: كل درس فيه فكرة واحدة واضحة، ورسمة توضيحية، وامتحان صغير يقولك إنت فهمت ولا محتاج ترجع. مفيش دروس طويلة بلا هدف، ومفيش حفظ من غير معنى.</p></div>
+            <p style="color:#3C4A56;line-height:2;font-size:15px">أي حد بيعمل حاجة كويس — مدرس، مبرمج، رسام، كاتب، موسيقي — يقدر يفتح كورس هنا. إحنا بنراجع المحتوى قبل النشر، والطالب بيلاقي شرح واضح وتدريب حقيقي وشهادة باسمه، مش فيديوهات مبعثرة.</p></div>
           <div class="panel" style="margin-top:16px"><h3>أسئلة شائعة</h3>
             <div style="display:grid;gap:14px;font-size:14.5px;color:#3C4A56">
-              <div><b>الكورس بيشتغل على الموبايل؟</b><p class="muted small">أيوه، المنصة متظبطة للموبايل والتابلت واللابتوب.</p></div>
-              <div><b>تقدمي بيتحفظ فين؟</b><p class="muted small">بيتحفظ على الجهاز اللي بتذاكر عليه، فلو غيّرت الجهاز هتبدأ من الأول.</p></div>
-              <div><b>إزاي أدفع؟</b><p class="muted small">الدفع بيتم بالتواصل مع إدارة نويا، وبعدها بيوصلك كود تفعيل بيفتح الكورس على حسابك.</p></div>
-              <div><b>الشهادة معتمدة؟</b><p class="muted small">شهادة إتمام من نويا أكاديمي باسمك ورقم تحقق، وبتقدر تطبعها.</p></div>
+              <div><b>مين يقدر ينشر كورس؟</b><p class="muted small">أي حد عنده خبرة حقيقية في مجاله. بنراجع المحتوى والجودة قبل النشر.</p></div>
+              <div><b>نسبة المنصة كام؟</b><p class="muted small">${NA.ar(s.fee)}٪ من سعر الكورس، والباقي للمدرّس. النسبة معلنة قبل ما تقدم.</p></div>
+              <div><b>الطالب بيدفع إزاي؟</b><p class="muted small">بالتواصل مع إدارة نويا، وبعد تأكيد الدفع بيوصله كود تفعيل بيفتح الكورس على حسابه.</p></div>
+              <div><b>الشهادة معتمدة؟</b><p class="muted small">شهادة إتمام من نويا أكاديمي باسم الطالب ورقم تحقق، وبيقدر يطبعها.</p></div>
             </div></div>
         </div>
-        <aside class="buy"><div class="panel"><h3>ابدأ من هنا</h3>
-          <p class="small muted" style="margin-bottom:14px">أول درس في كل كورس مجاني بالكامل — جرّب قبل ما تشترك.</p>
-          <a class="btn block gold" href="#/courses">شوف الكورسات</a></div>
-          <div class="panel"><h3>للمدرسين</h3><p class="small muted" style="margin-bottom:12px">المنصة بتفتح أبوابها لمدرسين تانيين ينزلوا كورساتهم.</p>
-          <a class="btn ghost block" href="#/teachers">اعرف إزاي</a></div>
+        <aside class="buy"><div class="panel"><h3>عندك كورس؟</h3>
+          <p class="small muted" style="margin-bottom:14px">قدّمه في دقيقتين، وهنرد عليك بمراجعة واضحة.</p>
+          <a class="btn block gold" href="#/teachers">قدّم كورسك</a></div>
+          <div class="panel"><h3>للطلبة</h3><p class="small muted" style="margin-bottom:12px">الكورسات المنشورة بتظهر في صفحة الكورسات أول ما تنشر.</p>
+          <a class="btn ghost block" href="#/courses">شوف الكورسات</a></div>
         </aside>
       </div></div>`;
   };
 
   NA.teachersPage = function () {
-    return `<div class="wrap" style="padding-bottom:80px">
-      <div class="page-head"><div class="sec-num">للمدرسين</div><h1>كورسك على نويا أكاديمي</h1>
-        <p>المنصة مبنية تستقبل كورسات مدرسين تانيين، والإدارة كلها من غير كود.</p></div>
-      <div class="steps" style="margin-top:30px">
-        <div class="step"><div class="n">٠١</div><h3>جهّز كورسك</h3><p>وحدات ودروس، وكل درس فيه شرح مكتوب وامتحان قصير. تقدر تجهزه على المنصة نفسها.</p></div>
-        <div class="step"><div class="n">٠٢</div><h3>راجع مع الإدارة</h3><p>الكورس بيتحفظ كمسودة لحد ما يتم اعتماده، وبعدها بيظهر في صفحة الكورسات.</p></div>
-        <div class="step"><div class="n">٠٣</div><h3>انشر وابدأ</h3><p>الطلبة يشتركوا بكود التفعيل، وتتابع تقدمهم ونتايج امتحاناتهم.</p></div>
+    const s = NA.settings(), cats = NA.cats();
+    return `<section class="cband"><div class="wrap">
+      <div class="crumb"><a href="#/">الرئيسية</a> <span>/</span> <span>للمدرسين</span></div>
+      <h1>كورسك على نويا أكاديمي</h1>
+      <p class="tag">أكاديمية بتفتح أبوابها للمدرسين والمحترفين. إنت تجهز المحتوى، إحنا نظبط الشكل والمراجعة والتحصيل، والنسبة معلنة من الأول: ${NA.ar(s.fee)}٪ للمنصة والباقي ليك.</p>
+      <div class="metas"><span><b>${NA.ar(cats.length)}</b> مجالات</span><span><b>مراجعة</b> قبل النشر</span><span><b>${NA.ar(s.fee)}٪</b> نسبة المنصة</span></div>
+    </div></section>
+    <div class="wrap" style="padding-bottom:80px">
+      <div class="steps" style="margin:44px 0 10px">
+        <div class="step"><div class="n">٠١</div><h3>قدّم كورسك</h3><p>اسمك ومجالك وعنوان الكورس ووصفه وسعره. دقيقتين، من غير أي ملفات.</p></div>
+        <div class="step"><div class="n">٠٢</div><h3>مراجعة المحتوى</h3><p>بنشوف المنهج والجودة والأسعار، وبنرد عليك بملاحظات لو فيه حاجة تتظبط.</p></div>
+        <div class="step"><div class="n">٠٣</div><h3>تجهيز الدروس</h3><p>بنفتحلك مساحة الكورس على المنصة، ترفع الوحدات والدروس والامتحانات.</p></div>
+        <div class="step"><div class="n">٠٤</div><h3>النشر والتحصيل</h3><p>الكورس يظهر باسمك، الطلبة يشتركوا بكود التفعيل، وأرباحك بتتحسب بالنسبة المعلنة.</p></div>
       </div>
-      <div class="panel" style="margin-top:26px;max-width:640px">
-        <h3>المنصة بتدعم إيه</h3>
-        <ul class="learn" style="grid-template-columns:1fr">
-          <li>${check}<span>كورسات بوحدات ودروس وترتيب حر</span></li>
-          <li>${check}<span>درس مجاني في أول كل كورس</span></li>
-          <li>${check}<span>امتحان قصير بعد كل درس مع تصحيح فوري</span></li>
-          <li>${check}<span>شهادة إتمام باسم الطالب ورقم تحقق</span></li>
-          <li>${check}<span>أكواد تفعيل لكل كورس، تتحكم فيها من لوحة الإدارة</span></li>
-        </ul>
-        <p class="note" style="margin-top:14px">للانضمام كمدرّس، كلم إدارة نويا وهنجهزلك حسابك.</p>
-      </div></div>`;
+
+      <div class="cbody" style="grid-template-columns:1.4fr .9fr;margin-top:34px">
+        <div>
+          <div class="panel"><h3>الشروط</h3>
+            <ul class="learn" style="grid-template-columns:1fr">
+              <li>${check}<span>محتوى من إنتاجك أو عندك حق استخدامه.</span></li>
+              <li>${check}<span>شرح حقيقي مش إعادة صياغة لمحتوى حد تاني.</span></li>
+              <li>${check}<span>كل درس فيه شرح مكتوب، وبعده تدريب أو امتحان قصير.</span></li>
+              <li>${check}<span>مفيش وعود مبالغ فيها (شغل مضمون، أرباح مؤكدة).</span></li>
+              <li>${check}<span>الصور والأغلفة من غير وجوه ناس أو صور مش من حقك.</span></li>
+            </ul></div>
+          <div class="panel" style="margin-top:16px"><h3>الفلوس بتمشي إزاي</h3>
+            <p class="small" style="color:#3C4A56;line-height:2">الطالب بيدفع عن طريق إدارة نويا، وبعد تأكيد الدفع بيوصله كود تفعيل. سعر الكورس اللي تحدده هو اللي بيظهر للطالب، ونسبة المنصة ${NA.ar(s.fee)}٪ بتتخصم منه، والباقي ليك. أي تغيير في النسبة بيتعلن قبل تطبيقه.</p></div>
+          <div class="panel" style="margin-top:16px"><h3>أسئلة المدرسين</h3>
+            <div style="display:grid;gap:14px;font-size:14.5px;color:#3C4A56">
+              <div><b>لازم أكون مشهور؟</b><p class="muted small">لأ. المهم إن الكورس يشرح حاجة إنت شغال فيها فعلًا.</p></div>
+              <div><b>أقدر أعدل كورسي بعد النشر؟</b><p class="muted small">أيوه، التعديل بيتراجع بسرعة قبل ما يظهر للطلبة.</p></div>
+              <div><b>مين بيدير الطلبة والشهادات؟</b><p class="muted small">المنصة بتتولى الاشتراك والشهادة، وإنت بتشوف تقدم الطلبة ونتايج امتحاناتهم.</p></div>
+            </div></div>
+        </div>
+        <aside class="buy">
+          <div class="panel"><h3>قدّم كورسك</h3>
+            <p class="small muted" style="margin-bottom:14px">املأ البيانات الأساسية، وإحنا نكمل معاك.</p>
+            <a class="btn block gold" href="#/submit">ابدأ التقديم</a>
+            <p class="note" style="margin-top:10px">التقديم بيوصلك لإدارة نويا للمراجعة، ومش بينشر تلقائيًا.</p></div>
+          <div class="panel"><h3>مجالات مفتوحة</h3>
+            <div style="display:grid;gap:6px;font-size:13.5px;color:#3C4A56">
+              ${cats.map(c => `<span>${NA.esc(c.name)}</span>`).join("")}
+            </div></div>
+        </aside>
+      </div>
+    </div>`;
+  };
+
+  NA.submitPage = function () {
+    const cats = NA.cats();
+    return `<div class="wrap" style="padding-bottom:80px">
+      <div class="page-head"><div class="sec-num">تقديم كورس</div><h1>قدّم كورسك</h1>
+        <p>البيانات دي بتوصل لإدارة نويا للمراجعة. مش هينشر حاجة قبل ما توافق.</p></div>
+      <div class="panel" style="max-width:640px">
+        <div class="row2">
+          <div class="field"><label for="a_name">اسمك</label><input id="a_name" placeholder="الاسم اللي هيظهر للطلبة"></div>
+          <div class="field"><label for="a_cat">المجال</label><select id="a_cat">
+            ${cats.map(c => `<option value="${c.id}">${NA.esc(c.name)}</option>`).join("")}</select></div>
+        </div>
+        <div class="field"><label for="a_title">عنوان الكورس</label><input id="a_title" placeholder="مثال: أساسيات المونتاج من الموبايل"></div>
+        <div class="field"><label for="a_desc">الكورس بيعلم إيه؟</label><textarea id="a_desc" placeholder="٣ سطور: مين الطالب، وإيه اللي هيقدر يعمله بعد الكورس"></textarea></div>
+        <div class="row2">
+          <div class="field"><label for="a_price">السعر اللي تشوفه (جنيه)</label><input id="a_price" type="number" placeholder="500"></div>
+          <div class="field"><label for="a_lessons">عدد الدروس المتوقع</label><input id="a_lessons" type="number" placeholder="12"></div>
+        </div>
+        <div class="field"><label for="a_link">لينك نموذج شرح (اختياري)</label><input id="a_link" placeholder="لينك فيديو أو ملف"></div>
+        <button class="btn gold" onclick="NA.sendApp()">ابعت التقديم</button>
+        <p class="note" style="margin-top:12px">بالبعت إنت بتوافق على شروط المنصة ونسبة ${NA.ar(NA.settings().fee)}٪.</p>
+      </div>
+    </div>`;
+  };
+  NA.sendApp = function () {
+    const v = id => (document.getElementById(id) || {}).value || "";
+    if (!v("a_name").trim() || !v("a_title").trim()) { NA.toast("اكتب اسمك وعنوان الكورس"); return; }
+    NA.addApp({
+      name: v("a_name").trim(), cat: v("a_cat"), title: v("a_title").trim(),
+      desc: v("a_desc").trim(), price: +v("a_price") || 0, lessons: +v("a_lessons") || 0, link: v("a_link").trim()
+    });
+    NA.toast("وصلنا تقديمك — إدارة نويا هتراجعه");
+    location.hash = "#/teachers";
   };
 })();
 
@@ -1338,7 +1207,7 @@ window.NOYA = {
         <p class="note" style="margin-top:12px">كلمة المرور الافتراضية noya — تقدر تغيّرها من تبويب الإعدادات.</p>
       </div></div>`;
     }
-    const tabs = [["over", "نظرة عامة"], ["courses", "الكورسات"], ["content", "المحتوى"], ["codes", "أكواد التفعيل"], ["backup", "نسخة احتياطية"]];
+    const tabs = [["over", "نظرة عامة"], ["apps", "طلبات المدرسين"], ["courses", "الكورسات"], ["content", "المحتوى"], ["codes", "أكواد التفعيل"], ["settings", "الإعدادات"], ["backup", "نسخة احتياطية"]];
     let body = "";
     if (A.tab === "over") {
       const cs = NA.courses(), en = Object.keys(NA.enrolls()).length, codes = NA.codes();
@@ -1354,10 +1223,26 @@ window.NOYA = {
           <span class="chip line">${c.used ? "مستخدم" : "متاح"}</span></div>`).join("") : `<p class="muted small">لسه مفيش أكواد.</p>`}
       </div>`;
     }
+    if (A.tab === "apps") {
+      const apps = NA.apps();
+      body = `<div class="panel"><h3>طلبات المدرسين</h3>
+        ${apps.length ? apps.slice().reverse().map(a => `<div class="list-item" style="align-items:flex-start">
+            <span class="grow"><b>${NA.esc(a.title)}</b>
+              <span class="small muted" style="display:block">${NA.esc(a.name)} · ${NA.esc((NA.cats().find(c => c.id === a.cat) || {}).name || a.cat)} · ${NA.money(a.price)}</span>
+              <span class="small" style="display:block;color:#3C4A56">${NA.esc(a.desc)}</span></span>
+            <span class="chip line">${NA.esc(a.status)}</span></div>`).join("") : `<p class="muted small">لسه مفيش طلبات. أي تقديم من صفحة «قدّم كورسك» بيظهر هنا.</p>`}
+      </div>`;
+    }
+    if (A.tab === "settings") {
+      body = `<div class="panel"><h3>إعدادات المنصة</h3>
+        <div class="field"><label>نسبة المنصة (٪)</label><input id="s_fee" type="number" value="${NA.settings().fee}"></div>
+        <button class="btn sm" onclick="NA.admSaveSettings()">حفظ</button>
+        <p class="note" style="margin-top:12px">النسبة دي بتظهر في صفحة «للمدرسين» وفي صفحة «عن الأكاديمية».</p></div>`;
+    }
     if (A.tab === "courses") {
       body = `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
           <h3 style="margin:0">الكورسات</h3><button class="btn sm" onclick="NA.admAddCourse()">+ كورس جديد</button></div>
-        ${NA.courses().map(c => `<div class="list-item"><span class="grow"><b>${NA.esc(c.title)}</b>
+        ${(NA.data().courses || []).map(c => `<div class="list-item"><span class="grow"><b>${NA.esc(c.title)}</b>
             <span class="small muted" style="display:block">${NA.esc(c.stage)} · ${NA.money(c.price)} · ${NA.lessons(c).length} دروس</span></span>
           <button class="icon-btn" onclick="NA.admEditCourse('${c.id}')" title="تعديل">✎</button>
           <button class="icon-btn" onclick="NA.admDelCourse('${c.id}')" title="حذف">✕</button></div>`).join("")}
@@ -1365,13 +1250,13 @@ window.NOYA = {
       ${A.courseId ? NA.admCourseForm(NA.course(A.courseId)) : ""}`;
     }
     if (A.tab === "content") {
-      const c = NA.course(A.courseId) || NA.courses()[0];
+      const c = NA.course(A.courseId) || (NA.data().courses || [])[0];
       if (!c) body = `<div class="empty"><b>ابدأ بكورس</b></div>`;
       else {
         A.courseId = c.id;
         body = `<div class="panel"><h3>محتوى: ${NA.esc(c.title)}</h3>
           <div class="field"><label>الكورس</label><select onchange="NA.admPick(this.value)">
-            ${NA.courses().map(x => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${NA.esc(x.title)}</option>`).join("")}
+            ${(NA.data().courses || []).map(x => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${NA.esc(x.title)}${x.example ? " (مثال)" : ""}</option>`).join("")}
           </select></div>
           ${(c.units || []).map((u, ui) => `<div class="unit" style="margin-top:14px">
             <div class="unit-h"><span class="u-n">${String(ui + 1).padStart(2, "0")}</span>
@@ -1393,7 +1278,7 @@ window.NOYA = {
     if (A.tab === "codes") {
       body = `<div class="panel"><h3>توليد كود تفعيل</h3>
         <div class="field"><label>الكورس</label><select id="codeCourse">
-          ${NA.courses().map(c => `<option value="${c.id}">${NA.esc(c.title)}</option>`).join("")}</select></div>
+          ${(NA.data().courses || []).map(c => `<option value="${c.id}">${NA.esc(c.title)}</option>`).join("")}</select></div>
         <button class="btn gold sm" onclick="NA.admGenCode()">ولّد كود</button>
         <div id="newCode"></div></div>
       <div class="panel" style="margin-top:16px"><h3>كل الأكواد</h3>
@@ -1429,6 +1314,11 @@ window.NOYA = {
     const v = document.getElementById("newPin").value.trim();
     if (v.length < 4) { NA.toast("خليها 4 حروف على الأقل"); return; }
     NA.LS.set("pin", v); NA.toast("تم تغيير كلمة المرور");
+  };
+  NA.admSaveSettings = function () {
+    const d = D(); d.settings = d.settings || {};
+    d.settings.fee = +document.getElementById("s_fee").value || 0;
+    NA.toast("تم حفظ الإعدادات"); save(d);
   };
   NA.admTab = function (t) { A.tab = t; A.courseId = A.courseId || (NA.courses()[0] || {}).id; NA.route(); };
   NA.admPick = function (id) { A.courseId = id; A.lesson = null; NA.route(); };
@@ -1550,6 +1440,7 @@ window.NOYA = {
     else if (p[0] === "cert") { page = "my"; html = NA.certPage(p[1]); }
     else if (p[0] === "about") { page = "about"; html = NA.aboutPage(); }
     else if (p[0] === "teachers") { page = "teachers"; html = NA.teachersPage(); }
+    else if (p[0] === "submit") { page = "teachers"; html = NA.submitPage(); }
     else if (p[0] === "admin") { page = "admin"; html = NA.adminPage(); }
     else { page = "home"; html = NA.home(); }
     NA.mount(page, html);
