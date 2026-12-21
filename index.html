@@ -195,8 +195,10 @@ footer .brand-name{color:#fff}
 .cband p.tag{color:#C3CEDA;font-size:15.5px;max-width:60ch;line-height:1.9}
 .cband .metas{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:#B8C6D3}
 .cband .metas b{color:#fff;font-weight:500}
-.cbody{display:grid;grid-template-columns:1.55fr .9fr;gap:44px;padding:42px 0 80px;align-items:start}
-@media(max-width:960px){.cbody{grid-template-columns:1fr;gap:28px}}
+.cbody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.9fr);gap:44px;padding:42px 0 80px;align-items:start}
+.cbody.wide{grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr)}
+.cbody>*{min-width:0}
+@media(max-width:960px){.cbody,.cbody.wide{grid-template-columns:minmax(0,1fr);gap:22px}.cbody .buy{order:-1}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
 .panel h3{font-size:18px;margin-bottom:14px}
 .buy{position:sticky;top:88px;display:grid;gap:14px}
@@ -208,7 +210,7 @@ footer .brand-name{color:#fff}
 .buy li{display:flex;gap:9px;align-items:flex-start}
 .buy li svg{flex:0 0 auto;margin-top:4px}
 .note{font-size:12.5px;color:var(--muted);line-height:1.75}
-.learn{display:grid;grid-template-columns:1fr 1fr;gap:12px;list-style:none;padding:0;margin:0}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;list-style:none;padding:0;margin:0}
 @media(max-width:620px){.learn{grid-template-columns:1fr}}
 .learn li{display:flex;gap:10px;font-size:14.5px;color:#33424E;align-items:flex-start}
 .learn li svg{flex:0 0 auto;margin-top:6px}
@@ -361,6 +363,17 @@ footer .brand-name{color:#fff}
 .cat-go{position:absolute;inset-block-start:14px;inset-inline-start:14px;color:var(--gold);font-size:13px;opacity:.7}
 .ex-badge{position:absolute;inset-block-start:12px;inset-inline-end:12px;background:rgba(255,255,255,.9);color:#0A1B2C;
   font-size:11px;padding:2px 9px;border-radius:999px;font-weight:500}
+
+/* شبكات مرنة */
+.learn.one{grid-template-columns:minmax(0,1fr)}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.steps.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.steps,.steps.four{grid-template-columns:minmax(0,1fr)}}
+.panel{min-width:0}
+.panel ul,.panel li{overflow-wrap:anywhere}
+@media(max-width:620px){.panel{padding:18px}.page-head h1{font-size:1.55rem}}
 
 </style>
 </head>
@@ -1085,7 +1098,7 @@ window.NOYA = {
     return `<div class="wrap" style="padding-bottom:80px">
       <div class="page-head"><div class="sec-num">عن الأكاديمية</div><h1>نويا أكاديمي</h1>
         <p>أكاديمية عربية من شركة نويا، بتجمع كورسات من مدرسين ومحترفين في مكان واحد مرتب.</p></div>
-      <div class="cbody" style="grid-template-columns:1.4fr .9fr">
+      <div class="cbody wide">
         <div>
           <div class="panel"><h3>الفكرة</h3>
             <p style="color:#3C4A56;line-height:2;font-size:15px">أي حد بيعمل حاجة كويس — مدرس، مبرمج، رسام، كاتب، موسيقي — يقدر يفتح كورس هنا. إحنا بنراجع المحتوى قبل النشر، والطالب بيلاقي شرح واضح وتدريب حقيقي وشهادة باسمه، مش فيديوهات مبعثرة.</p></div>
@@ -1122,10 +1135,10 @@ window.NOYA = {
         <div class="step"><div class="n">٠٤</div><h3>النشر والتحصيل</h3><p>الكورس يظهر باسمك، الطلبة يشتركوا بكود التفعيل، وأرباحك بتتحسب بالنسبة المعلنة.</p></div>
       </div>
 
-      <div class="cbody" style="grid-template-columns:1.4fr .9fr;margin-top:34px">
+      <div class="cbody wide" style="margin-top:34px">
         <div>
           <div class="panel"><h3>الشروط</h3>
-            <ul class="learn" style="grid-template-columns:1fr">
+            <ul class="learn one">
               <li>${check}<span>محتوى من إنتاجك أو عندك حق استخدامه.</span></li>
               <li>${check}<span>شرح حقيقي مش إعادة صياغة لمحتوى حد تاني.</span></li>
               <li>${check}<span>كل درس فيه شرح مكتوب، وبعده تدريب أو امتحان قصير.</span></li>
