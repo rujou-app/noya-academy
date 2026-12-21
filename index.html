@@ -322,7 +322,7 @@ footer .brand-name{color:#fff}
 .admin{display:grid;grid-template-columns:220px 1fr;gap:26px;padding:24px 0 80px}
 @media(max-width:860px){.admin{grid-template-columns:1fr}}
 .admin nav{display:grid;gap:6px;align-content:start;position:sticky;top:88px}
-@media(max-width:860px){.admin nav{position:static;grid-auto-flow:column;overflow:auto}}
+@media(max-width:860px){.admin nav{position:static;display:flex;flex-wrap:wrap;gap:6px}.admin nav button{flex:0 0 auto;border:1px solid var(--line)}}
 .admin nav button{text-align:start;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--muted);white-space:nowrap}
 .admin nav button.on{background:var(--ink);color:#fff}
 .field{display:grid;gap:6px;margin-bottom:14px}
