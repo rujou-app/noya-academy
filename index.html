@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>نويا أكاديمي — كورسات د. هيام أيمن</title>
-<meta name="description" content="نويا أكاديمي: منصة كورسات عربية للأحياء والعلوم والكتابة مع د. هيام أيمن. شرح مرتب، امتحان بعد كل درس، وشهادة إتمام باسمك.">
+<title>نويا أكاديمي — أكاديمية كورسات عربية</title>
+<meta name="description" content="نويا أكاديمي: أكاديمية كورسات عربية من شركة نويا. مدرسين ومحترفين في كل المجالات، كل كورس بيتراجع قبل النشر، وشهادة إتمام باسمك.">
 <meta name="theme-color" content="#0A1B2C">
-<meta property="og:title" content="نويا أكاديمي — كورسات د. هيام أيمن">
-<meta property="og:description" content="شرح مرتب من أول الفكرة لآخر سؤال، وتقدر ترجع لأي درس في أي وقت.">
+<meta property="og:title" content="نويا أكاديمي — أكاديمية كورسات عربية">
+<meta property="og:description" content="أكاديمية مفتوحة للمدرسين والمحترفين. كل كورس بيتراجع قبل النشر.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -1061,7 +1061,7 @@ window.NOYA = {
         <div class="course">${NA.esc(c.title)}</div>
         <div class="meta2"><span>${NA.esc(c.teacher)}</span><span>${date}</span><span>${NA.ar(NA.lessons(c).length)} درسًا · ${NA.mins(NA.totalMins(c))}</span></div>
         <div class="sign">
-          <div class="line">د. هيام أيمن<br><span style="font-size:11px">مؤسِّسة نويا أكاديمي</span></div>
+          <div class="line">${NA.esc(c.teacher || "نويا أكاديمي")}<br><span style="font-size:11px">مدرّس الكورس</span></div>
           <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
             <circle cx="50" cy="50" r="46" fill="none" stroke="#B4843C" stroke-width="1.4"/>
             <circle cx="50" cy="50" r="38" fill="none" stroke="#D8B678" stroke-width=".8"/>
@@ -1329,7 +1329,7 @@ window.NOYA = {
   NA.admAddCourse = function () {
     const d = D();
     const id = "c" + Date.now().toString(36);
-    d.courses.push({ id, title: "كورس جديد", stage: "لكل الأعمار", subject: "", tagline: "", cover: "flask", price: 0, level: "مبتدئ", teacher: "د. هيام أيمن", learn: [], units: [{ title: "الوحدة الأولى", lessons: [] }] });
+    d.courses.push({ id, title: "كورس جديد", stage: "لكل الأعمار", subject: "", tagline: "", cover: "flask", price: 0, level: "مبتدئ", teacher: "", learn: [], units: [{ title: "الوحدة الأولى", lessons: [] }] });
     A.courseId = id; A.tab = "courses"; save(d);
   };
   NA.admDelCourse = function (id) {
