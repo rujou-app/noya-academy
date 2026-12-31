@@ -686,6 +686,54 @@ body{background:#fff;color:var(--text)}
 .calc .orow.big b{font-size:24px}
 @media(max-width:760px){.calc{grid-template-columns:1fr;gap:18px;padding:20px}}
 
+
+/* ===== المسارات + التحدي + التحقق ===== */
+.verify-box{margin:26px auto 0;max-width:640px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;text-align:start}
+.verify-box b{color:var(--purple);font-family:var(--f-head);font-size:15px}
+.verify-box p{margin:6px 0 10px}
+.vcode{background:#F7F5FB;border:1px dashed var(--line-2);border-radius:10px;padding:10px 12px;font-size:11.5px;
+  color:#4A4552;word-break:break-all;margin-bottom:10px;direction:ltr;text-align:left}
+.vcard{max-width:640px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:8px 22px;box-shadow:var(--shadow)}
+.vrow{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.vrow:last-child{border-bottom:0}
+.vrow span{color:var(--muted)}
+.vrow b{color:var(--text);font-weight:600}
+.vrow b.ok{color:var(--ok)}
+
+.pathsteps{display:grid;gap:14px;max-width:900px;margin:0 auto}
+.pstep{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:18px 20px;transition:border-color .2s,box-shadow .2s}
+.pstep:hover{border-color:var(--orange);box-shadow:0 18px 34px -28px rgba(58,31,99,.7)}
+.pnum{width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:var(--purple);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:var(--f-head)}
+.pbody{flex:1 1 auto;min-width:0;display:grid;gap:3px}
+.pbody b{font-family:var(--f-head);font-size:16px;color:var(--purple)}
+.pmeta{font-size:12px;color:var(--muted)}
+.pgo{font-size:13px;color:var(--orange);white-space:nowrap}
+@media(max-width:600px){.pstep{padding:14px 14px;gap:12px}.pbody b{font-size:14.5px}}
+
+.chalgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1000px;margin:0 auto}
+.chcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:8px;align-content:start}
+.chcard.on{border-color:var(--orange);background:#FFF7F3}
+.chhead{display:flex;align-items:center;gap:10px}
+.chnum{width:30px;height:30px;border-radius:50%;background:#FFF0EA;color:var(--orange);display:flex;
+  align-items:center;justify-content:center;font-family:var(--f-head);font-size:14px;flex:0 0 auto}
+.chhead b{font-family:var(--f-head);font-size:15px;color:var(--purple)}
+.chcard p{font-size:13px;color:var(--muted);line-height:1.85}
+.chcard .btn{justify-self:start;margin-top:4px}
+@media(max-width:900px){.chalgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.chalgrid{grid-template-columns:1fr}}
+
+.pcard{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:20px;max-width:820px;margin:0 auto;box-shadow:var(--shadow)}
+.pcard .ic{width:52px;height:52px;border-radius:14px;background:#FFF0EA;color:var(--orange);display:flex;
+  align-items:center;justify-content:center;flex:0 0 auto;font-family:var(--f-head);font-size:18px}
+.pcard b{display:block;font-family:var(--f-head);color:var(--purple);font-size:16px;margin-bottom:4px}
+.pcard p{font-size:13.5px;color:var(--muted);line-height:1.9}
+.pcard .btn{flex:0 0 auto}
+@media(max-width:600px){.pcard{flex-direction:column;align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -799,7 +847,12 @@ window.NOYA = {
   NA.course = function (id) { return (NA.data().courses || []).find(c => c.id === id); };
   NA.cats = () => NA.data().categories || [];
   NA.settings = () => NA.data().settings || { fee: 20 };
-  NA.lessons = function (c) { const out = []; (c.units || []).forEach((u, ui) => (u.lessons || []).forEach((l) => out.push({ ...l, unit: ui, index: out.length, unitTitle: u.title }))); return out; };
+  NA.lessons = function (c) {
+    const out = [];
+    (c.units || []).forEach((u, ui) => (u.lessons || []).forEach((l) => out.push({ ...l, unit: ui, index: out.length, unitTitle: u.title })));
+    if (out.length && !out.some(l => l.free)) out[0].free = true;
+    return out;
+  };
   NA.lesson = function (c, id) { return NA.lessons(c).find(l => l.id === id); };
 
   NA.profile = () => LS.get("profile", { name: "" });
@@ -950,7 +1003,7 @@ window.NOYA = {
           <p class="small" style="max-width:36ch;color:#93A3B1;line-height:1.9">أكاديمية عربية تابعة لشركة نويا، بتجمع كورسات من مدرسين ومحترفين في مكان واحد. كل كورس بيتراجع قبل النشر.</p>
         </div>
         <div><h4>المنصة</h4>
-          <a href="#/courses">الكورسات</a><a href="#/teachers">للمدرسين</a><a href="#/about">عن الأكاديمية</a><a href="#/my">حسابي</a></div>
+          <a href="#/courses">الكورسات</a><a href="#/teachers">للمدرسين</a><a href="#/challenge">تحدي ٧ أيام</a><a href="#/about">عن الأكاديمية</a><a href="#/my">حسابي</a></div>
         <div><h4>تواصل</h4>
           <a href="#/about">الأسئلة الشائعة</a><a href="#/teachers">قدّم كورسك</a>
           <a href="#/admin" style="opacity:.35;font-size:12px">الإدارة</a></div>
@@ -1174,6 +1227,33 @@ window.NOYA = {
               ${ex ? `<a class="btn ghost" href="#/course/${ex.id}">شوف شكل الكورس (مثال)</a>` : ""}
             </div>
           </div>`}
+    </div></section>
+
+    <section class="sec alt"><div class="wrap">
+      <div class="head-c"><h2>مسارات التعلّم</h2>
+        <p>المسار = كورسات مرتبة ورا بعض. تبدأ بالأساسيات وتكمّل على ترتيب.</p></div>
+      ${(() => {
+        const ps = NA.paths().filter(p => (p.courses || []).some(cid => NA.course(cid)));
+        return ps.length
+          ? `<div class="pathsteps">${ps.map(p => `<a class="pstep" href="#/path/${p.id}">
+              <span class="pnum">${NA.ar((p.courses || []).length)}</span>
+              <span class="pbody"><b>${NA.esc(p.title)}</b><span class="muted small">${NA.esc(p.line || "")}</span>
+                <span class="pmeta">${NA.ar(NA.pathLessons(p))} درس · ${NA.ar(NA.pathPct(p))}٪ تقدمك</span></span>
+              <span class="pgo">افتح ←</span></a>`).join("")}</div>`
+          : `<div class="pcard"><div class="ic">٠</div>
+              <div><b>لسه مفيش مسارات منشورة</b>
+                <p>المسار بيتكوّن من الإدارة: بنختار الكورسات وترتيبها. أول ما تنشر كورسات، المسار يظهر هنا بترتيبه.</p></div>
+              <a class="btn ghost sm" href="#/courses">شوف الكورسات</a></div>`;
+      })()}
+    </div></section>
+
+    <section class="sec"><div class="wrap">
+      <div class="head-c"><h2>تحدي ٧ أيام</h2>
+        <p>سبع مهام صغيرة على سبع أيام، مجانًا. تبدأ بمعاينة مجانية من غير ما تدفع حاجة.</p></div>
+      <div class="pcard"><div class="ic">٧</div>
+        <div><b>ابدأ التحدي من غير تسجيل</b>
+          <p>كل يوم مهمة صغيرة: درس، امتحان، مراجعة. تقدمك بيتحفظ على جهازك، وتقدر تكمّل في أي وقت.</p></div>
+        <a class="btn gold sm" href="#/challenge">افتح التحدي</a></div>
     </div></section>
     <section class="sec"><div class="wrap">
       <div class="head-c"><h2>الأسئلة الشائعة</h2>
@@ -1561,6 +1641,47 @@ window.NOYA = {
   };
 
   /* ---------- الشهادة ---------- */
+
+  /* ---------- المسارات والتحدي ---------- */
+  NA.paths = () => NA.LS.get("paths", []);
+  NA.setPaths = (v) => NA.LS.set("paths", v);
+  NA.path = (id) => NA.paths().find(x => x.id === id);
+  NA.pathLessons = (p) => (p.courses || []).reduce((n, cid) => { const c = NA.course(cid); return n + (c ? NA.lessons(c).length : 0); }, 0);
+  NA.pathPct = function (p) {
+    const cs = (p.courses || []).map(cid => NA.course(cid)).filter(Boolean);
+    if (!cs.length) return 0;
+    return Math.round(cs.reduce((s, c) => s + NA.pct(c), 0) / cs.length);
+  };
+
+  NA.chal = () => NA.LS.get("chal", { start: null, days: [] });
+  NA.setChal = (v) => NA.LS.set("chal", v);
+  const CHAL_TASKS = [
+    ["اختار كورس واحد", "افتح الكورسات واختار اللي يهمك، واقرأ محتواه قبل ما تدفع."],
+    ["شوف درس المعاينة", "كل كورس فيه أول درس مفتوح مجانًا — ابدأ بيه."],
+    ["خلّص أول درس", "اقرأ الدرس لآخره، ولو فيه امتحان جرّبه."],
+    ["حل امتحان درس", "امتحان قصير بعد الدرس بيوريك الإجابة الصح وشرحها."],
+    ["راجع غلطة", "ارجع للسؤال اللي غلطت فيه واقرا الشرح تاني."],
+    ["خلّص وحدة كاملة", "خلّص كل دروس وحدة واحدة من غير ما تقف في النص."],
+    ["اكتب اللي فهمته", "سطرين بأسلوبك عن أهم حاجة اتعلمتها الأسبوع ده."]
+  ];
+
+  /* ---------- توكن الشهادة ---------- */
+  const b64u = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = (str) => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+  const csum = (str) => { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) >>> 0; return h.toString(36).toUpperCase().padStart(5, "0").slice(0, 5); };
+  NA.certToken = function (o) { const t = b64u(JSON.stringify(o)); return t + "." + csum(t); };
+  NA.certRead = function (tok) {
+    if (!tok || tok.indexOf(".") < 0) return null;
+    const [t, c] = tok.split(".");
+    if (csum(t) !== c) return null;
+    try { return JSON.parse(unb64u(t)); } catch (e) { return null; }
+  };
+  NA.markCertDone = function (cid) {
+    const done = NA.LS.get("done", {});
+    if (!done[cid]) { done[cid] = new Date().toISOString().slice(0, 10); NA.LS.set("done", done); }
+    return done[cid];
+  };
+
   NA.certCode = function (cid, name) {
     let h = 0; const s = cid + "|" + name + "|noya";
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
@@ -1578,10 +1699,13 @@ window.NOYA = {
       <p class="muted small" style="margin-bottom:14px">خلص دروس «${NA.esc(c.title)}» كلها، والشهادة بتتفتح تلقائيًا.</p>
       <div class="prog" style="margin:0 0 16px"><i style="width:${pct}%"></i></div>
       <a class="btn" href="#/course/${cid}">ارجع للكورس</a></div></div>`;
-    const d = new Date();
     const months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    const iso = NA.markCertDone(cid);
+    const d = new Date(iso + "T12:00:00");
     const date = NA.ar(d.getDate()) + " " + months[d.getMonth()] + " " + NA.ar(d.getFullYear());
     const code = NA.certCode(cid, name);
+    const token = NA.certToken({ n: name, c: cid, t: c.title, d: iso, k: code });
+    const vlink = location.origin + location.pathname + "#/verify/" + token;
     return `<div class="wrap cert-wrap">
       <div class="cert"><div class="inner">
         <div class="k">شهادة إتمام</div>
@@ -1606,8 +1730,102 @@ window.NOYA = {
       </div></div>
       <div class="no-print" style="display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap">
         <button class="btn" onclick="window.print()">اطبع الشهادة</button>
+        <a class="btn gold" href="#/verify/${token}">رابط التحقق</a>
         <a class="btn ghost" href="#/my">ارجع لحسابي</a>
       </div>
+      <div class="no-print verify-box">
+        <b>التحقق من الشهادة</b>
+        <p class="small muted">الكود ده فيه بيانات الشهادة، وأي حد يفتح رابطه يقدر يتأكد منها من غير حساب.</p>
+        <div class="vcode">${vlink}</div>
+        <button class="btn ghost sm" onclick="NA.copyV('${vlink}')">انسخ رابط التحقق</button>
+      </div>
+    </div>`;
+  };
+
+
+  /* ---------- التحقق من الشهادة ---------- */
+  NA.copyV = function (v) {
+    if (navigator.clipboard) navigator.clipboard.writeText(v);
+    NA.toast("تم نسخ رابط التحقق");
+  };
+  NA.verifyPage = function (tok) {
+    const o = NA.certRead(tok);
+    if (!o) return `<div class="wrap"><div class="lock" style="margin:60px auto">
+      <h3 style="font-size:20px;margin-bottom:8px">الشهادة مش متحققة</h3>
+      <p class="muted small">الكود مش صحيح أو ناقص. اتأكد إن الرابط اللي وصلك كامل.</p></div></div>`;
+    const months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    const d = new Date(o.d + "T12:00:00");
+    const date = NA.ar(d.getDate()) + " " + months[d.getMonth()] + " " + NA.ar(d.getFullYear());
+    return `<section class="cband"><div class="wrap">
+      <div class="crumb"><a href="#/">الرئيسية</a> <span>/</span> <span>التحقق من شهادة</span></div>
+      <h1>الشهادة صحيحة</h1>
+      <p class="tag">الكود مطابق لبيانات الشهادة اللي اتسلمت من نويا أكاديمي.</p>
+    </div></section>
+    <div class="wrap" style="padding:40px 0 80px">
+      <div class="vcard">
+        <div class="vrow"><span>الاسم</span><b>${NA.esc(o.n)}</b></div>
+        <div class="vrow"><span>الكورس</span><b>${NA.esc(o.t || "")}</b></div>
+        <div class="vrow"><span>تاريخ الإتمام</span><b>${date}</b></div>
+        <div class="vrow"><span>كود الشهادة</span><b>${NA.esc(o.k || "—")}</b></div>
+        <div class="vrow"><span>الحالة</span><b class="ok">متحققة</b></div>
+      </div>
+      <p class="note" style="text-align:center;margin-top:16px">التحقق بيتم من الكود نفسه من غير سيرفر، فأي حد عنده الرابط يقدر يتأكد من البيانات دي.</p>
+    </div>`;
+  };
+
+  /* ---------- صفحة المسار ---------- */
+  NA.pathPage = function (id) {
+    const p = NA.path(id);
+    if (!p) return `<div class="wrap"><div class="empty" style="margin:60px 0"><b>المسار مش موجود</b><a class="link" href="#/courses">ارجع للكورسات</a></div></div>`;
+    const cs = (p.courses || []).map(cid => NA.course(cid)).filter(Boolean);
+    const pct = NA.pathPct(p);
+    return `<section class="cband"><div class="wrap">
+      <div class="crumb"><a href="#/courses">الكورسات</a> <span>/</span> <span>مسار</span></div>
+      <h1>${NA.esc(p.title)}</h1>
+      <p class="tag">${NA.esc(p.line || "")}</p>
+      <div class="metas"><span><b>${NA.ar(cs.length)}</b> كورس</span><span><b>${NA.ar(NA.pathLessons(p))}</b> درس</span>${pct ? `<span>تقدمك <b>${NA.ar(pct)}٪</b></span>` : ""}</div>
+    </div></section>
+    <div class="wrap" style="padding:38px 0 80px">
+      <div class="pathsteps">
+        ${cs.map((c, i) => `<a class="pstep" href="#/course/${c.id}">
+          <span class="pnum">${NA.ar(i + 1)}</span>
+          <span class="pbody"><b>${NA.esc(c.title)}</b><span class="muted small">${NA.esc(c.tagline)}</span>
+            <span class="pmeta">${NA.ar(NA.lessons(c).length)} درس · ${NA.mins(NA.totalMins(c))} · ${c.price === 0 ? "مجاني" : NA.money(c.price)}</span></span>
+          <span class="pgo">${NA.isEnrolled(c.id) ? "كمّل" : "افتح"} ←</span></a>`).join("")}
+      </div>
+      ${cs.length ? "" : `<div class="empty"><b>المسار لسه فاضي</b><span class="muted small">أول ما تنشر كورسات، ضيفها للمسار من لوحة الإدارة.</span></div>`}
+    </div>`;
+  };
+
+  /* ---------- تحدي ٧ أيام ---------- */
+  NA.chalToggle = function (day) {
+    const st = NA.chal();
+    if (!st.start) st.start = new Date().toISOString().slice(0, 10);
+    const i = st.days.indexOf(day);
+    if (i >= 0) st.days.splice(i, 1); else st.days.push(day);
+    NA.setChal(st); NA.route();
+  };
+  NA.chalPage = function () {
+    const st = NA.chal(), done = st.days || [];
+    const pct = Math.round(done.length / 7 * 100);
+    return `<section class="cband"><div class="wrap">
+      <div class="crumb"><a href="#/">الرئيسية</a> <span>/</span> <span>تحدي ٧ أيام</span></div>
+      <h1>تحدي ٧ أيام</h1>
+      <p class="tag">سبع مهام صغيرة على سبع أيام. مش محتاج تدفع حاجة، ومش محتاج كورس مدفوع — المعاينة المجانية كفاية للبداية.</p>
+      <div class="metas"><span><b>${NA.ar(done.length)}</b> من ٧ أيام</span><span>تقدمك <b>${NA.ar(pct)}٪</b></span></div>
+    </div></section>
+    <div class="wrap" style="padding:38px 0 80px">
+      <div class="chalgrid">
+        ${CHAL_TASKS.map((t, i) => {
+          const day = i + 1, on = done.indexOf(day) >= 0;
+          return `<div class="chcard ${on ? "on" : ""}">
+            <div class="chhead"><span class="chnum">${NA.ar(day)}</span><b>${NA.esc(t[0])}</b></div>
+            <p>${NA.esc(t[1])}</p>
+            <button class="btn ${on ? "ghost" : "gold"} sm" onclick="NA.chalToggle(${day})">${on ? "تم ✓" : "خلصته"}</button>
+          </div>`;
+        }).join("")}
+      </div>
+      <p class="note" style="text-align:center;margin-top:22px">التحدي مجاني بالكامل، وتقدمك محفوظ على الجهاز ده.</p>
     </div>`;
   };
 
@@ -1739,7 +1957,7 @@ window.NOYA = {
         <p class="note" style="margin-top:12px">كلمة المرور الافتراضية noya — تقدر تغيّرها من تبويب الإعدادات.</p>
       </div></div>`;
     }
-    const tabs = [["over", "نظرة عامة"], ["apps", "طلبات المدرسين"], ["courses", "الكورسات"], ["content", "المحتوى"], ["codes", "أكواد التفعيل"], ["settings", "الإعدادات"], ["backup", "نسخة احتياطية"]];
+    const tabs = [["over", "نظرة عامة"], ["apps", "طلبات المدرسين"], ["courses", "الكورسات"], ["paths", "المسارات"], ["content", "المحتوى"], ["codes", "أكواد التفعيل"], ["settings", "الإعدادات"], ["backup", "نسخة احتياطية"]];
     let body = "";
     if (A.tab === "over") {
       const cs = NA.courses(), en = Object.keys(NA.enrolls()).length, codes = NA.codes();
@@ -1753,6 +1971,26 @@ window.NOYA = {
       <div class="panel" style="margin-top:16px"><h3>آخر الأكواد</h3>
         ${codes.length ? codes.slice(-6).reverse().map(c => `<div class="list-item"><span class="grow"><b>${c.code}</b> — ${NA.esc((NA.course(c.course) || {}).title || c.course)}</span>
           <span class="chip line">${c.used ? "مستخدم" : "متاح"}</span></div>`).join("") : `<p class="muted small">لسه مفيش أكواد.</p>`}
+      </div>`;
+    }
+
+    if (A.tab === "paths") {
+      const ps = NA.paths(), all = NA.data().courses || [];
+      body = `<div class="panel"><h3>إضافة مسار</h3>
+        <p class="note" style="margin-bottom:12px">المسار = مجموعة كورسات بترتيب. علّم على الكورسات بالترتيب اللي عايزه.</p>
+        <div class="field"><label for="pt">اسم المسار</label><input id="pt" placeholder="مثال: أساسيات البرمجة من الصفر"></div>
+        <div class="field"><label for="pl">سطر وصف</label><input id="pl" placeholder="سطر واحد يشرح المسار"></div>
+        <div style="display:grid;gap:8px;margin:14px 0">
+          ${all.length ? all.map(c => `<label style="display:flex;gap:8px;align-items:center;font-size:14px">
+            <input type="checkbox" name="pc" value="${c.id}"> ${NA.esc(c.title)}${c.example ? " (مثال)" : ""}</label>`).join("")
+            : `<p class="muted small">لسه مفيش كورسات تضيفها.</p>`}
+        </div>
+        <button class="btn gold" onclick="NA.addPath()">أضف المسار</button>
+      </div>
+      <div class="panel" style="margin-top:16px"><h3>المسارات الحالية</h3>
+        ${ps.length ? ps.map(p => `<div class="list-item"><span class="grow"><b>${NA.esc(p.title)}</b> — ${NA.ar((p.courses || []).length)} كورس</span>
+          <button class="btn ghost sm" onclick="NA.delPath('${p.id}')">حذف</button></div>`).join("")
+          : `<p class="muted small">لسه مفيش مسارات.</p>`}
       </div>`;
     }
     if (A.tab === "apps") {
@@ -1957,6 +2195,21 @@ window.NOYA = {
     r.onload = () => { try { const d = JSON.parse(r.result); if (!d.courses) throw 0; NA.LS.set("data", d); NA.toast("تم الاسترجاع"); NA.route(); } catch (e) { NA.toast("الملف مش صالح"); } };
     r.readAsText(f);
   };
+
+  NA.addPath = function () {
+    const t = (document.getElementById("pt") || {}).value || "";
+    const l = (document.getElementById("pl") || {}).value || "";
+    const ids = Array.from(document.querySelectorAll('input[name="pc"]:checked')).map(x => x.value);
+    if (!t.trim()) { NA.toast("اكتب اسم المسار"); return; }
+    if (!ids.length) { NA.toast("اختار كورس واحد على الأقل"); return; }
+    const list = NA.paths();
+    list.push({ id: "p" + Date.now(), title: t.trim(), line: l.trim(), courses: ids });
+    NA.setPaths(list); NA.toast("تم إضافة المسار"); NA.route();
+  };
+  NA.delPath = function (id) {
+    NA.setPaths(NA.paths().filter(p => p.id !== id)); NA.toast("تم حذف المسار"); NA.route();
+  };
+
   NA.admReset = function () { localStorage.removeItem("noya.data"); NA.toast("رجعت للمحتوى الأصلي"); NA.route(); };
 
   /* ---------- المسارات ---------- */
@@ -1970,6 +2223,9 @@ window.NOYA = {
     else if (p[0] === "lesson") { page = "courses"; html = NA.lessonPage(p[1], p[2]); }
     else if (p[0] === "my") { page = "my"; html = NA.myPage(); }
     else if (p[0] === "cert") { page = "my"; html = NA.certPage(p[1]); }
+    else if (p[0] === "verify") { page = "my"; html = NA.verifyPage(p[1]); }
+    else if (p[0] === "path") { page = "courses"; html = NA.pathPage(p[1]); }
+    else if (p[0] === "challenge") { page = "courses"; html = NA.chalPage(); }
     else if (p[0] === "about") { page = "about"; html = NA.aboutPage(); }
     else if (p[0] === "teachers") { page = "teachers"; html = NA.teachersPage(); }
     else if (p[0] === "submit") { page = "teachers"; html = NA.submitPage(); }
