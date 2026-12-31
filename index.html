@@ -1736,10 +1736,12 @@ function lessonPage(cid, lid) {
   const next = lessons[idx + 1];
   if (!canRead) return `<div class="wrap sec"><div class="lock"><b>الدرس ده للمشتركين</b><p class="muted small">أول درس مفتوح مجانًا، والباقي بعد الاشتراك.</p><a class="btn gold" href="#/course/${cid}">ارجع للكورس</a></div></div>`;
   const body = (l.body || []).map(b => {
-    if (b[0] === "p") return `<p class="lp">${NA.esc(b[1])}</p>`;
-    if (b[0] === "h") return `<h3 class="lh">${NA.esc(b[1])}</h3>`;
-    if (b[0] === "ul") return `<ul class="lul">${b[1].map(x => `<li>${NA.esc(x)}</li>`).join("")}</ul>`;
-    if (b[0] === "code") return `<pre class="lcode" dir="ltr">${NA.esc(b[1])}</pre>`;
+    const t = Array.isArray(b) ? b[0] : (b && b.t);
+    const v = Array.isArray(b) ? b[1] : (b && b.v);
+    if (t === "p") return `<p class="lp">${NA.esc(v)}</p>`;
+    if (t === "h") return `<h3 class="lh">${NA.esc(v)}</h3>`;
+    if (t === "ul") return `<ul class="lul">${(Array.isArray(v) ? v : String(v || "").split("\n")).map(x => `<li>${NA.esc(x)}</li>`).join("")}</ul>`;
+    if (t === "code") return `<pre class="lcode" dir="ltr">${NA.esc(v)}</pre>`;
     return "";
   }).join("");
   return `<div class="page-head"><div class="wrap">
