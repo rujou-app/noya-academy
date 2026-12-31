@@ -131,7 +131,7 @@
       }
       /* حسابي: إشعارات جوه الموقع */
       const nb = document.getElementById("notifBox");
-      if (nb) nb.innerHTML = notifList();
+      if (nb) nb.innerHTML = `<div class="hud" style="margin-bottom:10px">${NA.pushStatusLine()}</div>` + notifList();
     }
 
     /* ---------- الإشعارات ---------- */
@@ -171,12 +171,55 @@
       NA.showLocalSummary();
     };
 
+    NA.VAPID = "BEeYqPSmSu8DYH_mL0caMgzgFCGq4_DosjZmvjz_PKs23CafFZkUqArHykvyRNFv6lRXc1giXOxGh6G16mfbVME";
+    const MSG_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+    NA.pushState = function () {
+      if (!("Notification" in window)) return "unsupported";
+      if (Notification.permission === "denied") return "denied";
+      if (Notification.permission !== "granted") return "ask";
+      return "on";
+    };
+
     NA.saveFcmToken = async function () {
-      if (!window.NA_FCM_VAPID || !NA.state.user) return;
-      const reg = await navigator.serviceWorker.register("/noya-academy/firebase-messaging-sw.js").catch(() => null);
-      if (!reg) return;
-      // التوكن بيتحفظ لو الإعداد الكامل موجود (مفتاح VAPID + SDK المراسلة)
-      NA.toast("التسجيل للإشعارات جاهز");
+      if (!NA.state.user) return null;
+      const m = await import(MSG_URL);
+      const reg = await navigator.serviceWorker.register("/noya-academy/firebase-messaging-sw.js");
+      const tok = await m.getToken(m.getMessaging(), { vapidKey: NA.VAPID, serviceWorkerRegistration: reg });
+      if (!tok) return null;
+      await FS.setDoc(FS.doc(NA.db, "fcm", NA.state.user.uid), {
+        uid: NA.state.user.uid,
+        token: tok,
+        name: (NA.state.me && NA.state.me.name) || "",
+        role: (NA.state.me && NA.state.me.role) || "student",
+        ua: navigator.userAgent.slice(0, 120),
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      return tok;
+    };
+
+    NA.enablePush = async function () {
+      if (!("Notification" in window)) { NA.toast("المتصفح مش بيدعم الإشعارات"); return; }
+      if (!NA.state.user) { NA.toast("سجّل دخول الأول"); return; }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { NA.toast("الإشعارات مرفوضة من المتصفح — تقدر تسمح بها من إعدادات الموقع"); paint(); return; }
+      try {
+        await NA.saveFcmToken();
+        NA.toast("الإشعارات اتفعلت ✅");
+      } catch (e) {
+        NA.toast("الإذن اتقبل، بس التسجيل محتاج خطوة كمان");
+        console.warn("fcm", e && e.message);
+      }
+      paint();
+      NA.showLocalSummary();
+    };
+
+    NA.pushStatusLine = function () {
+      const st = NA.pushState();
+      if (st === "on") return `<span class="chip g">الإشعارات مفعّلة ✓</span>`;
+      if (st === "denied") return `<span class="chip" style="background:#FFF0F0;border-color:#FFC9C9;color:#B42318">الإشعارات مرفوضة — اسمح بها من إعدادات المتصفح</span>`;
+      if (st === "unsupported") return `<span class="chip">المتصفح مش بيدعم الإشعارات</span>`;
+      return `<button class="btn gold sm" onclick="NA.enablePush()">فعّل الإشعارات</button>`;
     };
 
     /* ملخص محلي (يشتغل والتطبيق مفتوح) */
