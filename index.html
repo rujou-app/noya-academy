@@ -876,6 +876,10 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
 .hero h1 em{color:var(--orange)}
 .hero p.lead{color:var(--ink-2);max-width:46ch;font-size:16.5px;line-height:1.9}
 .hero .kicker{color:var(--orange)}
+/* أزرار ثانوية داخل الهيرو */
+.hero .hud .btn.ghost, .hero .btn.ghost{background:#fff !important;color:var(--purple) !important;border:1.5px solid var(--line-2) !important;box-shadow:none !important;opacity:1 !important}
+.hero .hud .btn.ghost:hover{border-color:var(--orange) !important;color:var(--orange) !important}
+.hero .hud{position:relative;z-index:2}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1699,6 +1703,7 @@ function coursePage(id) {
           ${i === 0 && firstFree ? `<span class="chip g">مجاني</span>` : ""}
         </a>`).join("")}
       ${pct >= 100 ? `<div class="lock" style="margin-top:20px"><b>مبروك، خلّصت الكورس 🎉</b><p class="muted small">تقدر تطلع شهادتك باسمك دلوقتي.</p><a class="btn gold" href="#/cert/${c.id}">اطلع الشهادة</a></div>` : ""}
+      <div id="schedStudent" data-cid="${c.id}"></div>
       ${posts.length ? `<h2 style="font-size:20px;margin:26px 0 12px">من المدرّس</h2>${posts.map(postCard).join("")}` : ""}
     </div>`;
 }
@@ -1868,6 +1873,9 @@ function myPage() {
     <div class="grid2" style="gap:14px"><div>${hud()}</div>
       <div class="lock" style="text-align:right"><b>السلسلة: ${NA.ar(NA.myStreak())} يوم 🔥</b><div style="margin-top:10px">${streakBar()}</div>
       <p class="muted small" style="margin-top:10px">الشارات: ${NA.ar(badges.length)} من ${NA.ar(NA.BADGES.length)}</p></div></div>
+    <h2 style="font-size:20px;margin:26px 0 12px">إشعاراتي</h2>
+    <div id="notifBox"></div>
+    <div class="hud" style="margin-top:12px"><button class="btn ghost sm" onclick="NA.enablePush()">فعّل الإشعارات</button></div>
     <h2 style="font-size:20px;margin:26px 0 12px">شاراتي</h2>
     <div class="badges">${NA.BADGES.map(b => `<div class="badge ${badges.includes(b.id) ? "on" : ""}"><span class="em">${b.emoji}</span><b>${b.name}</b><span>${b.hint}</span></div>`).join("")}</div>
     <h2 style="font-size:20px;margin:26px 0 12px">كورساتي</h2>
@@ -2071,5 +2079,6 @@ NA.init(() => {
 window.addEventListener("hashchange", () => NA.route());
 
 </script>
+<script src="noya-extras.js"></script>
 </body>
 </html>
