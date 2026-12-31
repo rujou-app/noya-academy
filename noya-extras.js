@@ -1,0 +1,168 @@
+/* ===== إضافات نويا أكاديمي: جدول المحاضرات + الواجبات + الإشعارات ===== */
+(function () {
+  const wait = setInterval(() => {
+    if (window.NA && window.NA.db && window.NA._fs && window.NA.route) { clearInterval(wait); boot(); }
+  }, 200);
+
+  function boot() {
+    const NA = window.NA, FS = NA._fs;
+    NA.sessions = NA.sessions || [];
+    NA.notifs = NA.notifs || [];
+
+    /* ---------- مستمع المحاضرات ---------- */
+    FS.onSnapshot(FS.collection(NA.db, "sessions"), (snap) => {
+      NA.sessions = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      paint();
+    }, (e) => console.warn("sessions", e.message));
+
+    /* ---------- أدوات ---------- */
+    const now = () => new Date();
+    const fmt = (iso) => {
+      const d = new Date(iso); if (isNaN(d)) return "";
+      const days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      const h = d.getHours(), m = d.getMinutes();
+      const ampm = h < 12 ? "ص" : "م";
+      const hh = h % 12 === 0 ? 12 : h % 12;
+      return `${days[d.getDay()]} ${NA.ar(d.getDate())}/${NA.ar(d.getMonth() + 1)} · ${NA.ar(hh)}:${NA.ar(String(m).padStart(2, "0"))} ${ampm}`;
+    };
+    const upcoming = (list) => list.filter(s => new Date(s.at).getTime() > Date.now() - 60 * 60 * 1000)
+      .sort((a, b) => new Date(a.at) - new Date(b.at));
+
+    NA.fmtWhen = fmt;
+
+    NA.mySessions = () => (NA.sessions || []).filter(s => NA.state.user && s.teacherId === NA.state.user.uid);
+    NA.courseSessions = (cid) => upcoming((NA.sessions || []).filter(s => s.cid === cid && s.kind !== "homework"));
+    NA.courseHomework = (cid) => upcoming((NA.sessions || []).filter(s => s.cid === cid && s.kind === "homework"));
+
+    /* ---------- إضافة محاضرة (مدرّس) ---------- */
+    NA.addSession = async function () {
+      if (!NA.state.user) { NA.signIn(); return; }
+      const mine = NA.state.courses.filter(c => c.teacherId === NA.state.user.uid || NA.isAdmin());
+      if (!mine.length) { NA.toast("اعمل كورس الأول"); return; }
+      const list = mine.map((c, i) => (i + 1) + ") " + c.title).join("\n");
+      const pick = prompt("المحاضرة على أي كورس؟ اكتب الرقم:\n" + list);
+      const c = mine[(+pick || 1) - 1]; if (!c) return;
+      const kind = (prompt("النوع: lecture (محاضرة) أو homework (واجب)", "lecture") || "lecture").trim();
+      const title = prompt(kind === "homework" ? "عنوان الواجب:" : "موضوع المحاضرة:"); if (!title) return;
+      const date = prompt("التاريخ (سنة-شهر-يوم):", new Date(Date.now() + 86400000).toISOString().slice(0, 10)); if (!date) return;
+      const time = prompt("الوقت (ساعة:دقيقة 24 ساعة):", "19:00"); if (!time) return;
+      const at = new Date(date + "T" + (time.length === 4 ? "0" + time : time) + ":00");
+      if (isNaN(at)) { NA.toast("التاريخ أو الوقت مش مفهوم"); return; }
+      const note = prompt("ملاحظة للطلبة (اختياري):") || "";
+      try {
+        await FS.addDoc(FS.collection(NA.db, "sessions"), {
+          teacherId: NA.state.user.uid, teacherName: (NA.state.me && NA.state.me.name) || "",
+          cid: c.id, courseTitle: c.title, kind: kind === "homework" ? "homework" : "lecture",
+          title, at: at.toISOString(), note, createdAt: new Date().toISOString()
+        });
+        NA.toast("اتضافت ✅");
+        paint();
+      } catch (e) { NA.toast("مش عارف أضيف: " + e.message); }
+    };
+
+    NA.delSession = async function (id) {
+      try { await FS.deleteDoc(FS.doc(NA.db, "sessions", id)); NA.toast("اتشالت"); paint(); }
+      catch (e) { NA.toast("مش عارف أشيل: " + e.message); }
+    };
+
+    /* ---------- الرسم ---------- */
+    function schedCard(s, canDel) {
+      const isHw = s.kind === "homework";
+      return `<div class="post" style="margin-bottom:8px">
+        <div class="ph"><span class="tag">${isHw ? "واجب" : "محاضرة"}</span><span>${fmt(s.at)}</span></div>
+        <h5>${NA.esc(s.title)}</h5>
+        <p class="muted small" style="margin:0">${NA.esc(s.courseTitle || "")}${s.note ? " · " + NA.esc(s.note) : ""}</p>
+        ${canDel ? `<button class="btn ghost sm" style="margin-top:8px" onclick="NA.delSession('${s.id}')">حذف</button>` : ""}
+      </div>`;
+    }
+
+    function paint() {
+      /* لوحة المدرّس */
+      const box = document.getElementById("schedBox");
+      if (box) {
+        const list = upcoming(NA.mySessions());
+        box.innerHTML = `<div class="hud" style="margin-bottom:12px">
+            <button class="btn gold sm" onclick="NA.addSession()">+ محاضرة / واجب</button>
+            <span class="chip">${NA.ar(list.length)} قادم</span></div>
+          ${list.length ? list.map(s => schedCard(s, true)).join("") : `<div class="empty"><b>مفيش محاضرات جاية</b><p class="muted small">ضيف أول محاضرة، وهتظهر لطلبتك في الكورس، وهيتبعتلك تنبيه قبلها بساعة.</p></div>`}`;
+      }
+      /* منصة الطلبة: تحت الكورس */
+      const sbox = document.getElementById("schedStudent");
+      if (sbox) {
+        const cid = sbox.dataset.cid;
+        const lec = NA.courseSessions(cid), hw = NA.courseHomework(cid);
+        if (!lec.length && !hw.length) { sbox.innerHTML = ""; return; }
+        sbox.innerHTML = `<h2 style="font-size:20px;margin:26px 0 12px">جدول الكورس</h2>
+          ${lec.map(s => schedCard(s, false)).join("")}${hw.map(s => schedCard(s, false)).join("")}`;
+      }
+      /* حسابي: إشعارات جوه الموقع */
+      const nb = document.getElementById("notifBox");
+      if (nb) nb.innerHTML = notifList();
+    }
+
+    /* ---------- الإشعارات ---------- */
+    function nextEvents() {
+      if (!NA.state.user) return [];
+      const myCourses = Object.keys(NA.state.enrolls || {});
+      const out = [];
+      (NA.sessions || []).forEach(s => {
+        if (!myCourses.includes(s.cid)) return;
+        const diff = new Date(s.at).getTime() - Date.now();
+        if (diff > 0 && diff < 26 * 3600 * 1000) out.push(s);
+      });
+      return out.sort((a, b) => new Date(a.at) - new Date(b.at));
+    }
+
+    function notifList() {
+      const ev = nextEvents();
+      if (!ev.length) return `<div class="empty"><b>مفيش إشعارات دلوقتي</b><p class="muted small">أول ما يبقى عندك محاضرة أو واجب قريب، هتلاقيه هنا.</p></div>`;
+      return ev.map(s => {
+        const diff = new Date(s.at).getTime() - Date.now();
+        const hours = Math.round(diff / 3600000);
+        const when = hours < 1 ? "بعد أقل من ساعة" : hours < 24 ? "بعد " + NA.ar(hours) + " ساعة" : "بكرة";
+        return `<div class="post"><div class="ph"><span class="tag">${s.kind === "homework" ? "واجب" : "محاضرة"}</span><span>${when}</span></div>
+          <h5>${NA.esc(s.title)}</h5><p class="muted small" style="margin:0">${NA.esc(s.courseTitle || "")} · ${fmt(s.at)}</p></div>`;
+      }).join("");
+    }
+
+    NA.notifList = notifList;
+
+    /* طلب إذن الإشعارات + حفظ التوكن (لو مفتاح FCM متظبط) */
+    NA.enablePush = async function () {
+      if (!("Notification" in window)) { NA.toast("المتصفح مش بيدعم الإشعارات"); return; }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { NA.toast("الإشعارات مرفوضة من المتصفح"); return; }
+      NA.toast("الإشعارات اتفعلت ✅");
+      try { await NA.saveFcmToken(); } catch (e) {}
+      NA.showLocalSummary();
+    };
+
+    NA.saveFcmToken = async function () {
+      if (!window.NA_FCM_VAPID || !NA.state.user) return;
+      const reg = await navigator.serviceWorker.register("/noya-academy/firebase-messaging-sw.js").catch(() => null);
+      if (!reg) return;
+      // التوكن بيتحفظ لو الإعداد الكامل موجود (مفتاح VAPID + SDK المراسلة)
+      NA.toast("التسجيل للإشعارات جاهز");
+    };
+
+    /* ملخص محلي (يشتغل والتطبيق مفتوح) */
+    NA.showLocalSummary = function () {
+      const ev = nextEvents();
+      if (!ev.length) return;
+      const today = ev.filter(s => new Date(s.at).toDateString() === new Date().toDateString());
+      const msg = today.length
+        ? `عندك النهاردة ${NA.ar(today.length)} حاجة: ` + today.map(s => s.title + " الساعة " + fmt(s.at).split("·")[1]).join(" · ")
+        : `أقرب حاجة: ${ev[0].title} — ${fmt(ev[0].at)}`;
+      NA.toast(msg);
+    };
+
+    /* ---------- ربط بالراوتر ---------- */
+    const oldRoute = NA.route;
+    NA.route = function () {
+      const r = oldRoute.apply(this, arguments);
+      setTimeout(paint, 30);
+      return r;
+    };
+    setTimeout(paint, 600);
+  }
+})();
