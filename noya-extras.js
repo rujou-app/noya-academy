@@ -156,6 +156,35 @@
       NA.toast(msg);
     };
 
+
+    /* ---------- تسجيل الدخول: إعادة توجيه بدل النافذة المنبثقة ---------- */
+    const AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    NA.signInRedirect = async function () {
+      try {
+        const m = await import(AUTH_URL);
+        const p = new m.GoogleAuthProvider();
+        p.setCustomParameters({ prompt: "select_account" });
+        await m.signInWithRedirect(NA.auth, p);
+      } catch (e) {
+        NA.toast("مش عارف أفتح تسجيل الدخول: " + (e && e.message ? e.message : ""));
+      }
+    };
+    /* الإصلاح الأساسي: كل أزرار الدخول تستخدم إعادة التوجيه */
+    NA.signIn = function () { return NA.signInRedirect(); };
+
+    /* استكمال نتيجة إعادة التوجيه + رسائل واضحة */
+    (async function () {
+      try {
+        const m = await import(AUTH_URL);
+        const res = await m.getRedirectResult(NA.auth);
+        if (res && res.user) NA.toast("تم تسجيل الدخول ✅");
+      } catch (e) {
+        const c = e && e.code ? e.code : "";
+        if (c === "auth/unauthorized-domain") NA.toast("النطاق مش مصرح بيه في Firebase");
+        else if (c) console.warn("redirect", c, e.message);
+      }
+    })();
+
     /* ---------- ربط بالراوتر ---------- */
     const oldRoute = NA.route;
     NA.route = function () {
