@@ -185,6 +185,41 @@
       }
     })();
 
+
+    /* ---------- تشغيل كورس البرمجة: تحويل المصفوفات المتداخلة لأن Firestore بيرفضها ---------- */
+    function deepClean(v) {
+      if (Array.isArray(v)) {
+        if (v.every(x => typeof x !== "object" || x === null)) return v.slice();
+        return v.map(deepClean);
+      }
+      if (v && typeof v === "object") {
+        const out = {};
+        Object.keys(v).forEach(k => { out[k] = deepClean(v[k]); });
+        return out;
+      }
+      return v;
+    }
+    function fixBody(list) {
+      return (list || []).map(item => {
+        if (!Array.isArray(item)) return item;
+        const t = item[0], v = item[1];
+        if (Array.isArray(v)) return { t, v: v.slice() };
+        return { t, v };
+      });
+    }
+    function fixCourse(c) {
+      const out = deepClean(c);
+      (out.units || []).forEach(u => (u.lessons || []).forEach(l => { l.body = fixBody(l.body); }));
+      return out;
+    }
+    NA.seedCourse = async function () {
+      if (!window.NOYA_JS_COURSE) { NA.toast("ملف الكورس مش محمّل"); return; }
+      try {
+        await FS.setDoc(FS.doc(NA.db, "courses", "code-levels"), fixCourse(window.NOYA_JS_COURSE), { merge: true });
+        NA.toast("كورس البرمجة اتنشر ✅");
+      } catch (err) { NA.toast("مش عارف أنشر: " + err.message); }
+    };
+
     /* ---------- ربط بالراوتر ---------- */
     const oldRoute = NA.route;
     NA.route = function () {
