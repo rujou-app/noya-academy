@@ -1834,6 +1834,8 @@ function dash() {
     ${mine.length ? mine.map(c => `<div class="lrow"><span class="lnum">${c.status === "draft" ? "✏️" : "✓"}</span>
       <span class="ltxt"><b>${NA.esc(c.title)}</b><i>${c.status === "draft" ? "مسودة" : "منشور"} · ${NA.ar(NA.lessonCount(c))} درس</i></span>
       <button class="btn ghost sm" onclick="NA.editCourse('${c.id}')">تعديل</button></div>`).join("") : `<div class="empty"><b>مفيش كورسات لسه</b><p class="muted small">ابدأ بكورس واحد صغير.</p></div>`}
+    <h2 style="font-size:19px;margin:24px 0 10px">جدول محاضراتي</h2>
+    <div id="schedBox"></div>
     <h2 style="font-size:19px;margin:24px 0 10px">منشوراتي (بتظهر للطلبة فورًا)</h2>
     ${(S.posts || []).filter(p => p.teacherId === S.user.uid).length ? (S.posts || []).filter(p => p.teacherId === S.user.uid).map(p => `<div class="post"><div class="ph"><span class="tag">${p.type}</span><span>${NA.fmtDate(p.createdAt)}</span></div><h5>${NA.esc(p.title || "")}</h5><p>${NA.esc(p.body || "")}</p><button class="btn ghost sm" onclick="NA.delPost('${p.id}')">حذف</button></div>`).join("") : `<div class="empty"><b>مفيش منشورات</b></div>`}
     ${admin ? `<div class="lock" style="margin-top:20px;text-align:right"><b>إدارة</b><p class="muted small">عندك صلاحية الإدارة: موافقة المدرسين، مسارات، رسائل، وكورس البرمجة الجاهز.</p><a class="btn ghost sm" href="#/admin">افتح الإدارة</a></div>` : ""}`}
@@ -2978,5 +2980,6 @@ NA.publishLive = async function (code) {
 };
 
 </script>
+<script src="noya-extras.js"></script>
 </body>
 </html>
