@@ -312,6 +312,54 @@
       } catch (err) { NA.toast("مش عارف أنشر: " + err.message); }
     };
 
+
+    /* ---------- الثيم الجديد + صور حقيقية ---------- */
+    (function theme() {
+      if (!document.querySelector('link[data-noya-theme]')) {
+        const l = document.createElement("link");
+        l.rel = "stylesheet"; l.href = "noya-theme.css"; l.setAttribute("data-noya-theme", "1");
+        document.head.appendChild(l);
+      }
+      const IMG = {
+        teachers: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80",
+        students: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
+      };
+      const isTeachers = /teachers\.html/.test(location.pathname);
+      function paintHero() {
+        const art = document.querySelector(".hero-art");
+        if (!art || art.dataset.noya === "1") return;
+        art.dataset.noya = "1";
+        art.className = "hero-art";
+        art.innerHTML = `<div class="hero-photo">
+          <span class="hero-badge">${isTeachers ? "منصة المدرسين" : "تعلّم باللعب"}</span>
+          <img src="${isTeachers ? IMG.teachers : IMG.students}" alt="">
+          <div class="hero-float">
+            <b>${isTeachers ? "كورسك + طلبتك + أرباحك" : "نقاط · شارات · شهادات"}</b>
+            <span>${isTeachers ? "كل حاجة في لوحة واحدة" : "كل تقدمك محفوظ في حسابك"}</span>
+          </div>
+        </div>`;
+      }
+      function paintPhotos() {
+        if (document.querySelector(".photo-grid")) return;
+        const sec = document.querySelector("main .sec");
+        if (!sec) return;
+        const block = document.createElement("section");
+        block.className = "wrap sec";
+        block.innerHTML = `<div class="sec-head"><h2>${isTeachers ? "التعليم بيحصل هنا" : "اتعلم من اللي بيعملها فعلًا"}</h2>
+          <p>${isTeachers ? "مدرسين حقيقيين، محتوى منظم، ومتابعة لكل طالب." : "كورسات قصيرة وواضحة، وتدريب عملي بعد كل درس."}</p></div>
+          <div class="photo-grid">
+            <figure class="photo-tile"><img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80" alt=""><figcaption>${isTeachers ? "اشرح بأسلوبك" : "شرح واضح خطوة بخطوة"}</figcaption></figure>
+            <figure class="photo-tile"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80" alt=""><figcaption>${isTeachers ? "طلبة بيتابعوا معاك" : "تدريب عملي بعد كل درس"}</figcaption></figure>
+            <figure class="photo-tile"><img src="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&fit=crop&w=800&q=80" alt=""><figcaption>${isTeachers ? "أرباحك واضحة" : "شهادة بتوثّق تعبك"}</figcaption></figure>
+          </div>`;
+        sec.parentNode.insertBefore(block, sec.nextSibling);
+      }
+      function run() { paintHero(); paintPhotos(); }
+      setTimeout(run, 120);
+      const oldRoute2 = NA.route;
+      NA.route = function () { const r = oldRoute2.apply(this, arguments); setTimeout(run, 60); return r; };
+    })();
+
     /* ---------- ربط بالراوتر ---------- */
     const oldRoute = NA.route;
     NA.route = function () {
