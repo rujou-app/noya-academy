@@ -48,8 +48,8 @@ main{display:block}
 .hero .hud{gap:12px;margin-top:26px}
 
 /* صورة الهيرو الحقيقية */
-.hero-photo{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 40px 70px -40px rgba(58,31,99,.6);border:1px solid #F0EAF9}
-.hero-photo img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3.1;display:block}
+.hero-photo{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/3.1;background:#EFE7FF;box-shadow:0 40px 70px -40px rgba(58,31,99,.6);border:1px solid #F0EAF9}
+.hero-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,23,64,0) 40%,rgba(43,23,64,.45) 100%)}
 .hero-float{position:absolute;inset-inline-start:18px;bottom:18px;z-index:2;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:18px;padding:14px 16px;box-shadow:0 18px 30px -20px rgba(0,0,0,.5);min-width:180px}
 .hero-float b{display:block;font-family:var(--f-head);font-size:19px;color:var(--purple)}
@@ -96,7 +96,7 @@ footer{background:linear-gradient(180deg,#3A1F63,#2B1740);padding:56px 0 24px;ma
   .hero{padding:34px 0 46px}
   .hero .hero-in{grid-template-columns:1fr;gap:26px}
   .hero-photo{order:-1}
-  .hero-photo img{aspect-ratio:16/10}
+  .hero-photo{aspect-ratio:16/10}
   .hero h1{max-width:none}
   .sec{padding:48px 0}
   .photo-grid{grid-template-columns:1fr 1fr}
@@ -137,3 +137,25 @@ footer{background:linear-gradient(180deg,#3A1F63,#2B1740);padding:56px 0 24px;ma
 .tsticky{position:fixed;inset-inline:0;bottom:0;display:none;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:60}
 .tsticky .btn{flex:1;justify-content:center}
 @media(max-width:640px){.tsticky{display:flex}.tpage{padding-bottom:86px}.tavatar{width:78px;height:78px;border-radius:22px}.thead h1{font-size:22px}}
+
+/* ===== هيرو الطلبة: صورة حقيقية + كارت تقدم ===== */
+.hero-art{position:relative;display:block}
+.hero-art .hero-photo{margin-bottom:0}
+.hero-art .hcard{position:relative;z-index:2;margin:-44px 14px 0;background:#fff;color:#241a3d;box-shadow:0 22px 44px -30px rgba(24,12,48,.5)}
+.hcard{color:#241a3d}
+.hcard .hc-top{color:#6E6780}
+.hcard .hc-row b{color:var(--purple)}
+.hcard .hc-row span,.hcard .hc-small{color:var(--muted)}
+.hcard .hc-tile{background:#FBF8FF;border:1px solid var(--line)}
+.hcard .hc-tile b{color:var(--purple);font-size:17px}
+.hcard .hc-tile span{color:var(--muted);font-size:11px}
+.hcard .hc-lvl{background:#EFE7FF;color:var(--purple)}
+@media(max-width:960px){.hero-art .hcard{margin:-36px 10px 0}}
+
+/* الموبايل: صورة الهيرو تظهر تحت النص، بكارت مبسط */
+@media(max-width:960px){
+  .hero-art{display:block !important;position:static !important;inset:auto !important;margin:22px 0 0 !important;width:auto !important;transform:none !important}
+  .hero-art .hero-photo{aspect-ratio:16/10}
+  .hero-art .hero-float{display:none}
+}
+@media(max-width:960px){.hero-art .hero-badge{display:none}}
