@@ -1661,6 +1661,49 @@ function coursesPage() {
   <div class="wrap sec">${list.length ? `<div class="cgrid">${list.map(courseCard).join("")}</div>` : `<div class="empty"><b>لسه مفيش كورسات</b><p class="muted small">أول كورس هينشر هيظهر هنا فورًا.</p></div>`}</div>`;
 }
 
+
+/* ---------- صفحة المدرّس ---------- */
+function tAvatar(name, photo){
+  const ini = (name||"م").trim().charAt(0);
+  return photo ? `<img src="${NA.esc(photo)}" alt="">` : NA.esc(ini);
+}
+function teacherPage(uid){
+  const all = S.courses.filter(c => c.teacherId === uid);
+  const cs = all.filter(c => c.status !== "draft");
+  const name = (all[0] && all[0].teacherName) || (S.teacher && S.teacher.name) || "مدرّس";
+  const photo = (S.teacher && S.teacher.uid === uid && S.teacher.photo) || "";
+  const bio = (S.teacher && S.teacher.uid === uid && S.teacher.bio) || "";
+  const subjects = [...new Set(cs.map(c => c.subject).filter(Boolean))];
+  const lessons = cs.reduce((n, c) => n + NA.lessonCount(c), 0);
+  const levels = cs.filter(c => c.kind === "levels").length;
+  if (!all.length) return `<div class="wrap sec"><div class="empty"><b>مفيش مدرّس بالرابط ده</b><p class="muted small">يمكن الكورس اتشال أو الرابط قديم.</p><a class="btn ghost" href="#/courses">كل الكورسات</a></div></div>`;
+  return `<div class="wrap sec tpage" style="max-width:920px">
+    <div class="tcover"><div class="tavatar">${tAvatar(name, photo)}</div></div>
+    <div class="thead">
+      <h1>${NA.esc(name)}</h1>
+      <p class="trole">مدرّس على نويا أكاديمي${subjects.length ? " · " + subjects.map(NA.esc).join(" · ") : ""}</p>
+    </div>
+    <div class="tstats">
+      <div><b>${NA.ar(cs.length)}</b><span>كورس منشور</span></div>
+      <div><b>${NA.ar(lessons)}</b><span>درس</span></div>
+      <div><b>${NA.ar(levels)}</b><span>كورس بالمستويات</span></div>
+    </div>
+    ${bio ? `<div class="tbio">${NA.esc(bio)}</div>` : ""}
+    <h2 style="font-size:20px;margin:26px 0 12px">كورساته على نويا</h2>
+    ${cs.length ? `<div class="cgrid">${cs.map(courseCard).join("")}</div>`
+      : `<div class="empty"><b>مفيش كورسات منشورة لسه</b><p class="muted small">أول ما ينشر كورس، هيظهر هنا.</p></div>`}
+    <div class="lock" style="margin-top:22px;text-align:center">
+      <b>عندك سؤال قبل ما تبدأ؟</b>
+      <p class="muted small" style="margin:6px 0 12px">ابعتلنا وهنوصّله للمدرّس.</p>
+      <a class="btn gold" href="#/contact">تواصل معانا</a>
+    </div>
+    <div class="tsticky">
+      <a class="btn gold" href="#/courses">كل الكورسات</a>
+      <a class="btn ghost" href="#/contact">اسأل</a>
+    </div>
+  </div>`;
+}
+
 function coursePage(id) {
   const c = S.courses.find(x => x.id === id);
   if (!c) return `<div class="wrap sec"><div class="empty"><b>الكورس مش موجود</b><a class="btn ghost" href="#/courses">كل الكورسات</a></div></div>`;
@@ -1682,6 +1725,7 @@ function coursePage(id) {
       </div>
       ${S.user && NA.enrolled(c.id) ? `<div class="xpbar" style="margin-top:12px;max-width:420px"><i style="width:${pct}%"></i></div>` : ""}
     </div></div>
+    ${c.teacherId && c.teacherId !== "noya" ? `<div class="wrap" style="max-width:920px"><a class="tstrip" href="#/t/${c.teacherId}"><span class="av">${tAvatar(c.teacherName, (S.teacher && S.teacher.uid === c.teacherId && S.teacher.photo) || "")}</span><span><b>${NA.esc(c.teacherName || "مدرّس الكورس")}</b><i>مدرّس الكورس</i></span><span class="go">الملف ←</span></a></div>` : ""}
     <div class="wrap sec">
       ${!S.user ? `<div class="lock"><b>سجّل دخول عشان تحفظ تقدمك</b><p class="muted small">الدخول بحساب جوجل، ومجاني.</p><button class="btn gold" onclick="NA.signIn()">دخول</button></div>` :
       !NA.enrolled(c.id) ? `<div class="lock"><b>ابدأ الكورس</b><p class="muted small">أول درس مفتوح مجانًا — جرّبه قبل ما تسجل.</p><button class="btn gold" onclick="NA.enroll('${c.id}')">اشترك وابدأ</button></div>` : ""}
@@ -2029,6 +2073,7 @@ NA.route = function () {
   if (!seg) html = home();
   else if (seg === "courses") html = coursesPage();
   else if (seg === "course") html = coursePage(a);
+  else if (seg === "t") { html = teacherPage(a); loadTeacher(a); }
   else if (seg === "lesson") html = lessonPage(a, b);
   else if (seg === "paths") html = pathsPage();
   else if (seg === "path") html = pathPage(a);
@@ -2070,6 +2115,19 @@ async function checkVerify(code) {
     <div class="vrow"><span>تاريخ الإتمام</span><b>${NA.fmtDate(c.date)}</b></div>
     <div class="vrow"><span>كود الشهادة</span><b dir="ltr">${NA.esc(c.code)}</b></div>
     <div class="vrow"><span>الحالة</span><b style="color:#0E7A63">متحققة ✓</b></div></div>`;
+}
+
+
+async function loadTeacher(uid) {
+  if (!uid) return;
+  if (NA.state.teacher && NA.state.teacher.uid === uid) return;
+  try {
+    const snap = await getDoc(doc(NA.db, "users", uid));
+    if (!snap.exists()) return;
+    const d = snap.data() || {};
+    NA.state.teacher = { uid, name: d.name || "", photo: d.photo || "", bio: d.bio || "" };
+    if (location.hash.indexOf("#/t/" + uid) === 0) NA.route();
+  } catch (e) { /* لو القراءة مقفولة، الصفحة بتشتغل ببيانات الكورس */ }
 }
 
 /* ---------- تشغيل ---------- */
