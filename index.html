@@ -1328,7 +1328,7 @@ window.NOYA = {
         <span><b>${NA.ar(lessons.length)}</b> درس</span>
         <span><b>${NA.mins(mins)}</b> إجمالي الشرح</span>
         <span><b>${NA.esc(c.level)}</b></span>
-        <span>المدرّسة: <b>${NA.esc(c.teacher)}</b></span>
+        <span>المدرّس: <b>${NA.esc(c.teacher)}</b></span>${c.updated ? `<span>آخر تحديث: <b>${NA.esc(c.updated)}</b></span>` : ""}
       </div>
     </div></section>
     <div class="wrap cbody">
@@ -1337,6 +1337,14 @@ window.NOYA = {
         <div class="panel" style="margin-bottom:22px">
           <h3>هتتعلم إيه في الكورس</h3>
           <ul class="learn">${(c.learn || []).map(x => `<li>${check}<span>${NA.esc(x)}</span></li>`).join("")}</ul>
+        </div>
+        <div class="panel" style="margin-bottom:22px">
+          <h3>لمين الكورس ده</h3>
+          <ul class="learn one">${((c.audience && c.audience.length) ? c.audience : [`مناسب لمستوى ${c.level} — مش محتاج خبرة سابقة.`]).map(x => `<li>${check}<span>${NA.esc(x)}</span></li>`).join("")}</ul>
+        </div>
+        <div class="panel" style="margin-bottom:22px">
+          <h3>المتطلبات</h3>
+          <ul class="learn one">${((c.requirements && c.requirements.length) ? c.requirements : ["مفيش متطلبات — الكورس بيبدأ من الأساسيات.", "موبايل أو لابتوب ونت."]).map(x => `<li>${check}<span>${NA.esc(x)}</span></li>`).join("")}</ul>
         </div>
         <h3 style="margin:26px 0 14px">محتوى الكورس</h3>
         <div>${(c.units || []).map((u, ui) => {
