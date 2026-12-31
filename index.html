@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-<style>
+
 /* نويا أكاديمي — الأساس */
 :root{
   --ink:#0A1B2C; --ink-2:#0F2B44;
@@ -735,7 +735,7 @@ body{background:#fff;color:var(--text)}
 .pcard .btn{flex:0 0 auto}
 @media(max-width:600px){.pcard{flex-direction:column;align-items:flex-start}}
 
-</style>
+
 
 /* ===== مكوّنات الواجهة (النسخة الجديدة) ===== */
 .top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -852,6 +852,30 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
   .cert{padding:22px}
   .cert-name{font-size:22px}
 }
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:720px){.grid4{grid-template-columns:repeat(2,1fr)}}
+.hcard{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 26px 50px -30px rgba(78,45,127,.45);overflow:hidden;max-width:340px;margin:0 auto}
+.hc-top{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#F7F5FB;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.hc-dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.hc-lvl{margin-inline-start:auto;background:#EAFBF6;color:#0E7A63;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:600}
+.hc-body{padding:16px}
+.hc-row{display:flex;align-items:baseline;gap:6px}
+.hc-row b{font-family:var(--f-head);font-size:30px;color:var(--purple);line-height:1}
+.hc-row span{font-size:12.5px;color:var(--muted)}
+.hc-small{font-size:11.5px;color:var(--muted);margin-bottom:12px}
+.hc-badges{display:flex;gap:8px;margin-bottom:14px}
+.hc-badges span{width:34px;height:34px;border-radius:12px;background:#FFF8E3;display:flex;align-items:center;justify-content:center;font-size:17px}
+.hc-badges span.off{background:#F1EEF7;filter:grayscale(1);opacity:.45}
+.hc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hc-tile{background:#FBF8FF;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.hc-tile b{display:block;font-size:15px;color:var(--ink);font-family:var(--f-head)}
+.hc-tile span{font-size:10.5px;color:var(--muted)}
+/* تصحيحات فوق تنسيق الصفحة القديم */
+.hero .hero-in{padding:0}
+.hero h1{color:var(--purple);max-width:none;line-height:1.25;margin:12px 0}
+.hero h1 em{color:var(--orange)}
+.hero p.lead{color:var(--ink-2);max-width:46ch;font-size:16.5px;line-height:1.9}
+.hero .kicker{color:var(--orange)}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1454,6 +1478,7 @@ function header() {
       <a href="#/courses">الكورسات</a>
       <a href="#/paths">المسارات</a>
       <a href="#/challenge">تحدي ٧ أيام</a>
+      <a href="#/play">لعبة سريعة</a>
       <a href="#/my">حسابي</a>
     </nav>
     <div class="top-actions">
@@ -1476,6 +1501,22 @@ function footer() {
     </div>
     <div class="fbot"><span>© ٢٠٢٦ نويا أكاديمي</span><span>صُنع بهدف إن التعليم يبقى أسهل</span></div>
   </div></footer>`;
+}
+
+function heroArt() {
+  return `<div class="hcard">
+    <div class="hc-top"><span class="hc-dot"></span><span>لوحة تقدمك</span><span class="hc-lvl">مستوى ٣</span></div>
+    <div class="hc-body">
+      <div class="hc-row"><b>٢٤٠</b><span>نقطة</span></div>
+      <div class="xpbar" style="margin:10px 0 4px"><i style="width:62%"></i></div>
+      <div class="hc-small">باقي ٦٠ نقطة للمستوى اللي بعده</div>
+      <div class="hc-badges"><span>🌱</span><span>🧠</span><span>🔥</span><span class="off">🏅</span><span class="off">🚀</span></div>
+      <div class="hc-tiles">
+        <div class="hc-tile"><b>٣</b><span>كورسات</span></div>
+        <div class="hc-tile"><b>٤</b><span>أيام متتالية</span></div>
+        <div class="hc-tile"><b>١٢</b><span>درس</span></div>
+      </div>
+    </div></div>`;
 }
 
 /* ---------- كروت ---------- */
@@ -1531,6 +1572,31 @@ function streakBar() {
   return `<div class="streakbar">${out.join("")}</div>`;
 }
 
+
+function continueStrip() {
+  if (!NA.state.user) return "";
+  const mine = NA.state.courses.filter(c => NA.enrolled(c.id) && NA.pct(c) < 100);
+  if (!mine.length) return "";
+  return `<section class="wrap sec" style="padding-bottom:0">
+    <div class="sec-head" style="text-align:right;margin-bottom:14px"><h2 style="font-size:20px">كمّل من حيث وقفت 👇</h2></div>
+    <div class="cgrid">${mine.slice(0, 3).map(courseCard).join("")}</div>
+  </section>`;
+}
+
+function statCards() {
+  const p = NA.myPoints(), st = NA.myStreak(), b = NA.myBadges().length;
+  const items = [
+    ["⭐", "نقاطي", NA.ar(p), "#FFF8E3"],
+    ["🔥", "سلسلتي", NA.ar(st) + " يوم", "#FFEFF4"],
+    ["🏅", "شاراتي", NA.ar(b) + " / " + NA.ar(NA.BADGES.length), "#EFFAF6"],
+    ["🎯", "مستواي", NA.level().name, "#F3EEFF"]
+  ];
+  return `<div class="grid4">${items.map(i => `<div class="card" style="background:${i[3]};text-align:center">
+    <div style="font-size:26px">${i[0]}</div>
+    <div class="muted small">${i[1]}</div>
+    <b style="font-size:18px;color:var(--purple)">${i[2]}</b></div>`).join("")}</div>`;
+}
+
 /* ---------- الصفحات ---------- */
 function home() {
   const courses = S.courses.filter(c => c.status !== "draft");
@@ -1544,9 +1610,10 @@ function home() {
         <div class="hud">
           <a class="btn gold" href="#/courses">شوف الكورسات</a>
           <a class="btn ghost" href="#/challenge">تحدي ٧ أيام</a>
+          <a class="btn ghost" href="#/play">لعبة سريعة 🎲</a>
         </div>
       </div>
-      <div class="hero-art">📚</div>
+      ${heroArt()}
     </div></div>
     <div class="wrap" style="margin-top:-26px;position:relative;z-index:3">
       ${S.user ? `<div class="grid2" style="gap:14px"><div>${hud()}</div><div>${dailyCard()}</div></div>` :
@@ -1555,6 +1622,8 @@ function home() {
         <span class="muted small">نقاطك وتقدمك وشهاداتك بتتحفظ في حسابك على أي جهاز</span></div></div>
         <button class="btn gold sm" onclick="NA.signIn()">دخول</button></div>`}
     </div>
+    ${NA.state.user ? `<section class="wrap sec" style="padding-bottom:0">${statCards()}</section>` : ""}
+    ${continueStrip()}
     <section class="wrap sec">
       <div class="sec-head"><h2>أقسام تختار منها</h2><p>من أول البرمجة لحد اللغات والفنون.</p></div>
       <div class="cats">${["البرمجة","اللغات","الرياضيات","العلوم","التصميم","الكتابة"].map(c => `<span class="chip p">${c}</span>`).join("")}</div>
@@ -1881,6 +1950,67 @@ NA.submitContact = async function () {
   if (ok) { document.getElementById("cmsg").value = ""; }
 };
 
+
+/* ---------- لعبة سريعة: أسئلة حقيقية من الكورسات ---------- */
+NA.playQuestions = function () {
+  const qs = [];
+  NA.state.courses.filter(c => c.status !== "draft").forEach(c => {
+    NA.lessons(c).forEach(l => {
+      const ch = l.challenge;
+      if (ch && ch.type === "mc" && ch.options && typeof ch.answer === "number") {
+        qs.push({ q: ch.q, options: ch.options, answer: ch.answer, from: c.title });
+      }
+    });
+  });
+  for (let i = qs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [qs[i], qs[j]] = [qs[j], qs[i]]; }
+  return qs;
+};
+
+NA.playState = null;
+
+function playPage() {
+  const qs = NA.playQuestions();
+  if (!qs.length) return `<div class="page-head"><div class="wrap"><h1>لعبة سريعة 🎲</h1></div></div>
+    <div class="wrap sec narrow"><div class="empty"><b>مفيش أسئلة جاهزة لسه</b><p class="muted small">اللعبة بتسحب أسئلتها من كورسات منشورة فيها اختبارات. أول ما ينزل كورس بأسئلة، اللعبة تشتغل.</p><a class="btn gold" href="#/courses">شوف الكورسات</a></div></div>`;
+  if (!NA.playState) NA.playState = { i: 0, score: 0, set: qs.slice(0, 5), answered: false };
+  const st = NA.playState;
+  if (st.i >= st.set.length) {
+    return `<div class="page-head"><div class="wrap"><h1>خلصت الجولة 🎉</h1></div></div>
+      <div class="wrap sec narrow"><div class="play">
+        <div style="font-size:44px">${st.score >= 4 ? "🏆" : st.score >= 2 ? "👏" : "💪"}</div>
+        <h2 style="font-size:22px;color:var(--purple);margin:8px 0">جبت ${NA.ar(st.score)} من ${NA.ar(st.set.length)}</h2>
+        <p class="muted small">${st.score >= 4 ? "ممتاز! جرّب جولة تانية." : "كمّل تعلّم وهتلاقي نفسك أحسن."}</p>
+        <button class="btn gold" onclick="NA.playState=null;NA.route()">جولة تانية</button>
+        <a class="btn ghost" href="#/courses">ارجع للكورسات</a>
+      </div></div>`;
+  }
+  const q = st.set[st.i];
+  return `<div class="page-head"><div class="wrap"><h1>لعبة سريعة 🎲</h1><p class="muted">٥ أسئلة من كورسات المنصة — كل إجابة صح +٥ نقاط</p></div></div>
+  <div class="wrap sec narrow">
+    <div class="hud" style="margin-bottom:12px"><span class="chip">سؤال ${NA.ar(st.i + 1)} من ${NA.ar(st.set.length)}</span><span class="chip y">${NA.ar(st.score)} نقطة</span></div>
+    <div class="xpbar" style="margin-bottom:16px"><i style="width:${Math.round(st.i / st.set.length * 100)}%"></i></div>
+    <div class="quiz" id="playbox">
+      <b style="display:block;margin-bottom:10px;white-space:pre-line">${NA.esc(q.q)}</b>
+      ${q.options.map((o, i) => `<button class="qopt" onclick="NA.playAnswer(${i})">${NA.esc(o)}</button>`).join("")}
+      <div class="out" id="playout" style="display:none"></div>
+      <div class="muted small" style="margin-top:8px">من كورس: ${NA.esc(q.from)}</div>
+    </div>
+  </div>`;
+}
+
+NA.playAnswer = function (i) {
+  const st = NA.playState; if (!st || st.answered) return;
+  const q = st.set[st.i];
+  const box = document.getElementById("playbox");
+  const out = document.getElementById("playout");
+  st.answered = true;
+  [...box.querySelectorAll(".qopt")].forEach((b, k) => { b.disabled = true; if (k === q.answer) b.classList.add("ok"); if (k === i && i !== q.answer) b.classList.add("no"); });
+  out.style.display = "block";
+  if (i === q.answer) { st.score++; out.textContent = "صح ✅"; NA.award(5, {}); }
+  else out.textContent = "الإجابة الصح بالأخضر — بص عليها.";
+  setTimeout(() => { st.i++; st.answered = false; NA.route(); }, 1100);
+};
+
 /* ---------- الراوتر ---------- */
 NA.route = function () {
   const h = (location.hash || "").replace(/^#\/?/, "");
@@ -1896,6 +2026,7 @@ NA.route = function () {
   else if (seg === "my") html = myPage();
   else if (seg === "cert") html = certPage(a);
   else if (seg === "verify") html = verifyPage(a);
+  else if (seg === "play") html = playPage();
   else if (seg === "faq") html = faqPage();
   else if (seg === "contact") html = contactPage();
   else html = home();
