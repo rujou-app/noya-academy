@@ -354,7 +354,18 @@
           </div>`;
         sec.parentNode.insertBefore(block, sec.nextSibling);
       }
-      function run() { paintHero(); paintPhotos(); }
+      function paintHeroStudents() {
+        if (document.querySelector(".hero-art")) return;
+        const hc = document.querySelector(".hcard");
+        if (!hc || hc.dataset.noya === "1") return;
+        hc.dataset.noya = "1";
+        const wrap = document.createElement("div");
+        wrap.className = "hero-art";
+        wrap.innerHTML = `<div class="hero-photo"><span class="hero-badge">لوحة تقدمك</span><img src="${IMG.students}" alt=""></div>`;
+        hc.parentNode.insertBefore(wrap, hc);
+        wrap.appendChild(hc);
+      }
+      function run() { paintHero(); paintHeroStudents(); paintPhotos(); }
       setTimeout(run, 120);
       const oldRoute2 = NA.route;
       NA.route = function () { const r = oldRoute2.apply(this, arguments); setTimeout(run, 60); return r; };
