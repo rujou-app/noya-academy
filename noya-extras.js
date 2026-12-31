@@ -60,6 +60,24 @@
       } catch (e) { NA.toast("مش عارف أضيف: " + e.message); }
     };
 
+
+    NA.addSessionForm = async function () {
+      const g = id => (document.getElementById(id) || {}).value || "";
+      const cid = g("sCourse"), kind = g("sKind"), title = g("sTitle").trim(), date = g("sDate"), time = g("sTime"), note = g("sNote").trim();
+      const course = NA.state.courses.find(c => c.id === cid);
+      if (!course || !title || !date || !time) { NA.toast("كمّل الكورس والعنوان والتاريخ والوقت"); return; }
+      const at = new Date(date + "T" + (time.length === 4 ? "0" + time : time) + ":00");
+      if (isNaN(at)) { NA.toast("التاريخ أو الوقت مش مفهوم"); return; }
+      try {
+        await FS.addDoc(FS.collection(NA.db, "sessions"), {
+          teacherId: NA.state.user.uid, teacherName: (NA.state.me && NA.state.me.name) || "",
+          cid: course.id, courseTitle: course.title, kind: kind === "homework" ? "homework" : "lecture",
+          title, at: at.toISOString(), note, createdAt: new Date().toISOString()
+        });
+        NA.toast("اتضافت ✅"); paint();
+      } catch (e) { NA.toast("مش عارف أضيف: " + e.message); }
+    };
+
     NA.delSession = async function (id) {
       try { await FS.deleteDoc(FS.doc(NA.db, "sessions", id)); NA.toast("اتشالت"); paint(); }
       catch (e) { NA.toast("مش عارف أشيل: " + e.message); }
@@ -81,9 +99,25 @@
       const box = document.getElementById("schedBox");
       if (box) {
         const list = upcoming(NA.mySessions());
+        const mine = NA.state.courses.filter(c => NA.state.user && (c.teacherId === NA.state.user.uid || NA.isAdmin()));
+        const opts = mine.map(c => `<option value="${c.id}">${NA.esc(c.title)}</option>`).join("");
         box.innerHTML = `<div class="hud" style="margin-bottom:12px">
-            <button class="btn gold sm" onclick="NA.addSession()">+ محاضرة / واجب</button>
+            <button class="btn gold sm" onclick="document.getElementById('schedForm').open=true">+ محاضرة / واجب</button>
             <span class="chip">${NA.ar(list.length)} قادم</span></div>
+          <details id="schedForm" class="card" style="margin-bottom:14px">
+            <summary style="cursor:pointer;font-weight:600;color:var(--purple)">إضافة محاضرة أو واجب</summary>
+            ${mine.length ? `<div style="margin-top:12px">
+              <label class="lbl">الكورس</label><select class="inp" id="sCourse">${opts}</select>
+              <label class="lbl">النوع</label><select class="inp" id="sKind"><option value="lecture">محاضرة</option><option value="homework">واجب</option></select>
+              <label class="lbl">العنوان</label><input class="inp" id="sTitle" placeholder="مثال: مراجعة الوحدة الأولى">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div><label class="lbl">التاريخ</label><input class="inp" id="sDate" type="date"></div>
+                <div><label class="lbl">الوقت</label><input class="inp" id="sTime" type="time" value="19:00"></div>
+              </div>
+              <label class="lbl">ملاحظة (اختياري)</label><input class="inp" id="sNote" placeholder="مثال: هنحل أسئلة الطلبة">
+              <button class="btn gold sm" style="margin-top:10px" onclick="NA.addSessionForm()">احفظ</button>
+            </div>` : `<p class="muted small" style="margin-top:10px">اعمل كورس الأول عشان تقدر تضيف محاضرة.</p>`}
+          </details>
           ${list.length ? list.map(s => schedCard(s, true)).join("") : `<div class="empty"><b>مفيش محاضرات جاية</b><p class="muted small">ضيف أول محاضرة، وهتظهر لطلبتك في الكورس، وهيتبعتلك تنبيه قبلها بساعة.</p></div>`}`;
       }
       /* منصة الطلبة: تحت الكورس */
@@ -169,8 +203,23 @@
         NA.toast("مش عارف أفتح تسجيل الدخول: " + (e && e.message ? e.message : ""));
       }
     };
-    /* الإصلاح الأساسي: كل أزرار الدخول تستخدم إعادة التوجيه */
-    NA.signIn = function () { return NA.signInRedirect(); };
+    /* الدخول: النافذة المنبثقة الأساسية (بتشتغل وبتثبت الجلسة)، والتوجيه احتياطي */
+    NA.signIn = async function () {
+      try {
+        const m = await import(AUTH_URL);
+        const p = new m.GoogleAuthProvider();
+        p.setCustomParameters({ prompt: "select_account" });
+        await m.signInWithPopup(NA.auth, p);
+      } catch (e) {
+        const c = (e && e.code) || "";
+        if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/cancelled-popup-request") {
+          NA.toast("المتصفح منع النافذة — بنحول لتسجيل الدخول بصفحة كاملة");
+          try { const m2 = await import(AUTH_URL); const p2 = new m2.GoogleAuthProvider(); await m2.signInWithRedirect(NA.auth, p2); return; } catch (e2) { NA.toast("مش عارف أفتح تسجيل الدخول"); return; }
+        }
+        if (c === "auth/popup-closed-by-user") return;
+        NA.toast("مشكلة في الدخول: " + (c || (e && e.message) || ""));
+      }
+    };
 
     /* استكمال نتيجة إعادة التوجيه + رسائل واضحة */
     (async function () {
