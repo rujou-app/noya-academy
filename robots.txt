@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rujou-app.github.io/noya-academy/sitemap.xml
