@@ -1755,6 +1755,22 @@ function footer() {
   </div></footer>`;
 }
 
+function hud() {
+  const pts = P();
+  const lvl = Math.floor(pts / 100) + 1;
+  const left = 100 - (pts % 100);
+  const streak = (S.me && S.me.streak) || 0;
+  return `<div class="lock" style="text-align:right">
+    <div class="hud" style="justify-content:space-between;flex-wrap:wrap">
+      <span class="chip y">${NA.ar(pts)} نقطة</span>
+      <span class="chip">مستوى ${NA.ar(lvl)}</span>
+      ${streak ? `<span class="chip g">سلسلة ${NA.ar(streak)} يوم</span>` : ""}
+    </div>
+    <div class="xpbar" style="margin-top:12px"><i style="width:${pts % 100}%"></i></div>
+    <p class="muted small" style="margin:8px 0 0">باقي ${NA.ar(left)} نقطة للمستوى اللي بعده</p>
+  </div>`;
+}
+
 function heroArt() {
   const pts = P();
   const lessonsDone = Object.keys(NA.state.progress || {}).reduce((a, k) => a + ((NA.state.progress[k] || {}).done || []).length, 0);
