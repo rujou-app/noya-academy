@@ -936,6 +936,11 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
 .hpa b{display:block;font-size:11.5px;color:#4E2D7F;margin-bottom:3px}
 .hpr{display:flex;gap:8px;margin-top:12px}
 .hpr input{flex:1;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #E4DCF3;border-radius:10px;background:#FCFBFF;color:#241C35}
+/* امتحانات */
+.exhead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.exres{background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:22px;text-align:center}
+.exscore{font-family:var(--f-head);font-size:38px;color:#4E2D7F;line-height:1}
+.exwrong{background:#FBF9FF;border:1px solid #EFE9FA;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#2B2340}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1655,6 +1660,7 @@ function header() {
       <a href="#/review">مراجعة</a>
       <a href="#/free">كورسات مجانية</a>
       <a href="#/help">مساعدة</a>
+      <a href="#/exams">امتحانات</a>
       <a href="#/weekly">تحدي الأسبوع</a>
       <a href="#/challenge">تحدي ٧ أيام</a>
       <a href="#/play">لعبة سريعة</a>
@@ -1841,6 +1847,7 @@ function hubSection() {
     ["#/play", "لعبة سريعة", "٥ أسئلة ونقاط"],
     ["#/review", "مراجعة", "دروس محتاجة تثبيت"],
     ["#/help", "اسأل وساعد", "سؤال وجواب بين الطلبة"],
+    ["#/exams", "امتحانات", "امتحان بالوقت ونتيجة"],
     ["#/my", "حسابي", "تقدّمك وشهاداتك"],
     ["teachers.html", "للمدرسين", "انشر كورسك"]
   ];
@@ -2448,6 +2455,135 @@ function freeCoursePage(id) {
 
 
 
+
+/* ---------- امتحانات ---------- */
+
+const GENBANK = [
+  { q: "إيه الوظيفة الأساسية لـ HTML؟", options: ["بناء هيكل الصفحة ومحتواها", "تلوين الصفحة", "تشغيل السيرفر", "ضغط الصور"], answer: 0, lesson: "أساسيات الويب" },
+  { q: "أي وسم بيعمل أكبر عنوان؟", options: ["<h1>", "<p>", "<div>", "<span>"], answer: 0, lesson: "أساسيات الويب" },
+  { q: "إيه اللي بيلوّن وبيظبط شكل الصفحة؟", options: ["CSS", "HTML", "SQL", "JSON"], answer: 0, lesson: "أساسيات الويب" },
+  { q: "إيه الفرق بين id و class في CSS؟", options: ["id بيتكرر و class لأ", "id فريد في الصفحة و class بيتكرر", "مفيش فرق", "class للجافاسكريبت بس"], answer: 1, lesson: "CSS" },
+  { q: "أي خاصية بتظبط المسافة جوه العنصر؟", options: ["padding", "margin", "border", "display"], answer: 0, lesson: "CSS" },
+  { q: "إيه نوع المتغير اللي بيتعرّف بـ let ومينفعش يتغير؟", options: ["const", "var", "let", "مفيش"], answer: 0, lesson: "جافاسكريبت" },
+  { q: "إيه اللي بيرجع قيمة من دالة في جافاسكريبت؟", options: ["return", "print", "send", "yield فقط"], answer: 0, lesson: "جافاسكريبت" },
+  { q: "إيه معنى DOM؟", options: ["تمثيل الصفحة كشجرة عناصر يقدر الجافاسكريبت يعدل فيها", "لغة برمجة", "قاعدة بيانات", "سيرفر"], answer: 0, lesson: "جافاسكريبت" },
+  { q: "في أكسل، أي دالة بتجمع مجموعة خلايا؟", options: ["SUM", "COUNT", "AVERAGE", "MAX"], answer: 0, lesson: "أكسل" },
+  { q: "إيه اللي بيثبّت العمود في معادلة أكسل؟", options: ["علامة $", "علامة #", "علامة @", "علامة &"], answer: 0, lesson: "أكسل" },
+  { q: "إيه أحسن طريقة تثبّت معلومة جديدة في الدماغ؟", options: ["مراجعة متباعدة على أيام", "قراءة سريعة مرة واحدة", "حفظ قبل الامتحان بس", "إعادة الكتابة ١٠ مرات ورا بعض"], answer: 0, lesson: "طرق المذاكرة" },
+  { q: "قبل ما تبدأ مذاكرة طويلة، الأنسب تعمل إيه؟", options: ["تقسّمها لجلسات قصيرة بفواصل", "تذاكر ٦ ساعات متواصلة", "تسيبها لآخر يوم", "تبدأ بأصعب حاجة وإنت تعبان"], answer: 0, lesson: "طرق المذاكرة" }
+];
+
+function examQs(cid) {
+  if (cid === "gen") return GENBANK.slice();
+  const c = S.courses.find(x => x.id === cid);
+  if (!c) return [];
+  const out = [];
+  (c.lessons || []).forEach(l => {
+    const ch = l.challenge;
+    if (ch && ch.type === "mc" && (ch.options || []).length >= 2) out.push({ q: ch.q, options: ch.options, answer: ch.answer, lesson: l.title });
+  });
+  return out;
+}
+
+function examsPage() {
+  const list = S.courses.filter(c => examQs(c.id).length >= 3);
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>امتحانات</h1>
+    <p class="muted">امتحان قصير بالوقت من أسئلة دروس الكورس — نتيجة وتقرير أخطاء في الآخر.</p></div></div>
+  <div class="wrap sec">
+    <a class="ccard" href="#/exam/gen" style="margin-bottom:18px"><div class="cbody"><div class="cmeta">١٢ سؤال · امتحان عام</div><h3>امتحان سريع — أساسيات الويب وأكسل والمذاكرة</h3><p>من غير ما تحتاج كورس. ٤٥ ثانية للسؤال، ونتيجة وتقرير أخطاء في الآخر.</p><div class="cfoot"><span class="chip">مجاني</span><span class="go">ابدأ ←</span></div></div></a>
+    ${list.length ? `<div class="cgrid">${list.map(c => {
+      const n = examQs(c.id).length;
+      return `<a class="ccard" href="#/exam/${c.id}"><div class="cbody"><div class="cmeta">${NA.ar(n)} سؤال · امتحان</div>
+        <h3>${NA.esc(c.title)}</h3><p>${NA.esc(c.tagline || "امتحان قصير من أسئلة الدروس")}</p>
+        <div class="cfoot"><span class="chip">٤٥ ثانية للسؤال</span><span class="go">ابدأ ←</span></div></div></a>`;
+    }).join("")}</div>` : `<div class="empty"><b>لسه مفيش أسئلة كفاية</b><p class="muted small" style="margin:8px 0 0">الامتحان بتبني أسئلته من أسئلة الدروس — أول ما تنزل دروس فيها أسئلة، الامتحان يظهر هنا.</p></div>`}
+    <div class="lock" style="text-align:right;margin-top:18px"><b>إزاي بيشتغل؟</b>
+      <p class="muted small" style="margin:6px 0 0">الامتحان بياخد أسئلة الدروس الاختيارية ويحطها في ترتيب مختلف كل مرة، ومع كل سؤال عدّاد ٤٥ ثانية. في الآخر بتشوف درجتك والأسئلة اللي غلطت فيها بالإجابة الصح.</p></div>
+  </div>`;
+}
+
+NA.examState = null;
+
+function examPage(cid) {
+  const c = cid === "gen" ? { id: "gen", title: "امتحان سريع — أساسيات" } : S.courses.find(x => x.id === cid);
+  const qs = examQs(cid);
+  if (!c || qs.length < 1) return `<div class="wrap sec"><div class="empty"><b>الامتحان مش متاح</b></div></div>`;
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> / <a href="#/exams">امتحانات</a> /</span>
+    <h1>${NA.esc(c.title)}</h1><p class="muted">${NA.ar(Math.min(qs.length, 10))} سؤال · ٤٥ ثانية للسؤال</p></div></div>
+  <div class="wrap sec narrow"><div id="exbox"><p class="muted small">بيجهّز الأسئلة…</p></div></div>`;
+}
+
+function startExam(cid) {
+  const box = document.getElementById("exbox");
+  if (!box) return;
+  const all = examQs(cid).slice();
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  const qs = all.slice(0, 10);
+  NA.examState = { cid, qs, i: 0, ans: [], left: 45, timer: null, done: false };
+  renderExamQ();
+}
+
+function renderExamQ() {
+  const st = NA.examState; if (!st) return;
+  const box = document.getElementById("exbox"); if (!box) return;
+  if (st.i >= st.qs.length) return finishExam();
+  const q = st.qs[st.i];
+  const pct = Math.round(st.i / st.qs.length * 100);
+  box.innerHTML = `<div class="exhead"><span class="chip">سؤال ${NA.ar(st.i + 1)} من ${NA.ar(st.qs.length)}</span>
+      <span class="chip y" id="extime">${NA.ar(st.left)} ثانية</span></div>
+    <div class="xpbar" style="margin:10px 0 18px"><i style="width:${pct}%"></i></div>
+    <div class="quiz" id="exq"><b style="display:block;margin-bottom:12px;white-space:pre-line">${NA.esc(q.q)}</b>
+      ${q.options.map((o, k) => `<button class="qopt" onclick="NA.examPick(${k})">${NA.esc(o)}</button>`).join("")}
+      <div class="muted small" style="margin-top:8px">من درس: ${NA.esc(q.lesson || "")}</div>
+    </div>`;
+  clearInterval(st.timer);
+  st.timer = setInterval(() => {
+    const el = document.getElementById("extime");
+    st.left--;
+    if (el) el.textContent = NA.ar(Math.max(0, st.left)) + " ثانية";
+    if (st.left <= 0) { clearInterval(st.timer); NA.examPick(-1); }
+  }, 1000);
+}
+
+NA.examPick = function (k) {
+  const st = NA.examState; if (!st || st.done) return;
+  clearInterval(st.timer);
+  const q = st.qs[st.i];
+  st.ans.push({ q: q.q, picked: k, answer: q.answer, options: q.options, lesson: q.lesson });
+  const box = document.getElementById("exq");
+  if (box) [...box.querySelectorAll(".qopt")].forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.answer) b.classList.add("ok");
+    if (idx === k && k !== q.answer) b.classList.add("no");
+  });
+  setTimeout(() => { st.i++; st.left = 45; renderExamQ(); }, 900);
+};
+
+function finishExam() {
+  const st = NA.examState; if (!st) return;
+  st.done = true; clearInterval(st.timer);
+  const right = st.ans.filter(a => a.picked === a.answer).length;
+  const total = st.ans.length || 1;
+  const pct = Math.round(right * 100 / total);
+  const wrong = st.ans.filter(a => a.picked !== a.answer);
+  const box = document.getElementById("exbox");
+  if (!box) return;
+  box.innerHTML = `<div class="exres">
+      <div class="exscore">${NA.ar(right)} / ${NA.ar(st.ans.length)}</div>
+      <div class="xpbar" style="margin:12px 0 8px"><i style="width:${pct}%"></i></div>
+      <p class="muted small">${pct >= 80 ? "مستواك ثابت — كمّل على كده." : pct >= 50 ? "نص ونص. بص على الأخطاء تحت وارجع للدروس." : "محتاج مراجعة. الأخطاء تحت بتقولك ترجع لإيه بالظبط."}</p>
+    </div>
+    ${wrong.length ? `<div class="lock" style="text-align:right;margin-top:16px"><b>تقرير الأخطاء (${NA.ar(wrong.length)})</b>
+      <div style="display:grid;gap:10px;margin-top:12px">
+      ${wrong.map(w => `<div class="exwrong"><b>${NA.esc(w.q)}</b>
+        <div class="muted small" style="margin-top:6px">إجابتك: ${w.picked >= 0 ? NA.esc(w.options[w.picked]) : "مفيش (الوقت خلص)"}</div>
+        <div class="small" style="margin-top:2px;color:#2C6B4F">الصح: ${NA.esc(w.options[w.answer])}</div>
+        ${w.lesson ? `<div class="muted small" style="margin-top:4px">ارجع لدرس: ${NA.esc(w.lesson)}</div>` : ""}</div>`).join("")}
+      </div></div>` : `<div class="lock" style="text-align:right;margin-top:16px"><b>مفيش أخطاء</b><p class="muted small">كل الأسئلة صح.</p></div>`}
+    <div class="hud" style="margin-top:18px"><a class="btn gold" href="#/exam/${st.cid}">امتحان تاني</a><a class="btn ghost" href="${st.cid === "gen" ? "#/exams" : "#/course/" + st.cid}">${st.cid === "gen" ? "رجوع للامتحانات" : "ارجع للكورس"}</a></div>`;
+  if (S.user && pct >= 80) NA.award(15, { examPerfect: true });
+}
+
 /* ---------- ناس تساعد ناس ---------- */
 const HKEY = "noya_help_v1";
 function helpLocal() { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; } }
@@ -2660,6 +2796,8 @@ NA.route = function () {
   else if (seg === "report") html = reportPage(a);
   else if (seg === "play") html = playPage();
   else if (seg === "help") html = helpPage();
+  else if (seg === "exams") html = examsPage();
+  else if (seg === "exam") html = examPage(a);
   else if (seg === "faq") html = faqPage();
   else if (seg === "contact") html = contactPage();
   else html = home();
@@ -2671,6 +2809,7 @@ NA.route = function () {
   if (seg === "report" && a) loadReport(a);
   if (seg === "my") paintParentBox();
   if (seg === "help") loadHelp();
+  if (seg === "exam") startExam(a);
 };
 
 async function loadBoard() {
