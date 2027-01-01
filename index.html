@@ -1190,7 +1190,9 @@ NA.markDone = async function (course, lessonId) {
   if (first) done.push(lessonId);
   const ref = doc(db, "progress", NA.state.user.uid + "__" + cid);
   try {
-    await setDoc(ref, { uid: NA.state.user.uid, cid, done, quiz: cur.quiz || {}, updatedAt: new Date().toISOString() }, { merge: true });
+    const doneAt = Object.assign({}, cur.doneAt || {});
+    if (first) doneAt[lessonId] = new Date().toISOString();
+    await setDoc(ref, { uid: NA.state.user.uid, cid, done, quiz: cur.quiz || {}, doneAt, updatedAt: new Date().toISOString() }, { merge: true });
     if (first) {
       await NA.award(10, { doneCount: done.length, codeLevels: NA.codeLevelsDone(), codeAll: NA.codeAllDone() });
       NA.toast("+١٠ نقاط ✅");
@@ -1210,6 +1212,25 @@ NA.quizDone = async function (course, lid, perfect) {
   } catch (e) { console.warn(e.message); }
 };
 
+
+
+/* ---------- بصمة التعلّم (مراجعة ذكية) ---------- */
+NA.REVIEW_DAYS = 3;
+NA.reviewList = function () {
+  const out = [];
+  NA.state.courses.filter(c => c.status !== "draft").forEach(c => {
+    const p = NA.cprog(c.id);
+    const doneAt = p.doneAt || {};
+    (p.done || []).forEach(lid => {
+      const when = doneAt[lid];
+      const lesson = NA.lessons(c).find(l => l.id === lid);
+      if (!lesson) return;
+      const days = when ? Math.floor((Date.now() - new Date(when).getTime()) / 86400000) : null;
+      out.push({ cid: c.id, ctitle: c.title || "", lid, ltitle: lesson.title || "", days });
+    });
+  });
+  return out.sort((a, b) => (b.days === null ? -1 : b.days) - (a.days === null ? -1 : a.days));
+};
 
 /* ---------- تحدي الأسبوع ---------- */
 NA.weekKey = function () {
@@ -1576,6 +1597,7 @@ function header() {
     <nav class="nav">
       <a href="#/courses">الكورسات</a>
       <a href="#/paths">المسارات</a>
+      <a href="#/review">مراجعة</a>
       <a href="#/free">كورسات مجانية</a>
       <a href="#/weekly">تحدي الأسبوع</a>
       <a href="#/challenge">تحدي ٧ أيام</a>
@@ -2292,6 +2314,28 @@ function freeCoursePage(id) {
   </div>`;
 }
 
+
+/* ---------- صفحة المراجعة ---------- */
+function reviewPage() {
+  if (!S.user) return `<div class="wrap sec"><div class="lock"><b>سجّل دخول عشان نعرف إيه اللي محتاج مراجعة</b><button class="btn gold" onclick="NA.signIn()">دخول بحساب جوجل</button></div></div>`;
+  const all = NA.reviewList();
+  const due = all.filter(r => r.days === null || r.days >= NA.REVIEW_DAYS);
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>مراجعة ذكية</h1><p class="muted">الدروس اللي عدّى عليها وقت — راجعها قبل ما تنسى</p></div></div>
+  <div class="wrap sec narrow">
+    ${all.length ? `` : `<div class="empty"><b>لسه مفيش دروس خلّصتها</b><p style="margin:8px 0 0">أول ما تخلّص دروس، هنفتكرك تراجعها في الوقت المناسب.</p><a class="btn gold" href="#/courses" style="margin-top:12px">شوف الكورسات</a></div>`}
+    ${due.length ? `<div class="lock" style="text-align:right"><b>محتاجة مراجعة (${NA.ar(due.length)})</b>
+      <div style="margin-top:12px;display:grid;gap:10px">
+      ${due.slice(0, 12).map(r => `<a href="#/lesson/${r.cid}/${r.lid}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FBF9FF;border:1px solid var(--line);border-radius:14px;padding:12px 14px">
+        <span style="font-size:13.5px">${NA.esc(r.ltitle)}</span>
+        <span class="muted small">${r.days === null ? "من غير تاريخ" : "من " + NA.ar(r.days) + " يوم"}</span></a>`).join("")}
+      </div></div>` : (all.length ? `<div class="lock" style="text-align:right"><b>كله متظبط ✓</b><p class="muted small">مفيش دروس عدّى عليها ${NA.ar(NA.REVIEW_DAYS)} أيام من غير مراجعة.</p></div>` : ``)}
+    <div class="lock" style="text-align:right;margin-top:16px">
+      <b>إزاي بتشتغل؟</b>
+      <p class="muted small" style="margin:6px 0 0">بنحسب كل درس خلّصته وامتى، وبعد ${NA.ar(NA.REVIEW_DAYS)} أيام بنحطه في قايمة المراجعة. المراجعة القصيرة بتثبّت اللي اتعلمته أكتر من إعادة القراءة.</p>
+    </div>
+  </div>`;
+}
+
 /* ---------- تحدي الأسبوع ---------- */
 function weeklyPage() {
   const st = NA.weekState();
@@ -2385,6 +2429,7 @@ NA.route = function () {
   else if (seg === "challenge") html = challengePage();
   else if (seg === "weekly") html = weeklyPage();
   else if (seg === "free") html = a ? freeCoursePage(a) : freePage();
+  else if (seg === "review") html = reviewPage();
   else if (seg === "my") html = myPage();
   else if (seg === "cert") html = certPage(a);
   else if (seg === "verify") html = verifyPage(a);
