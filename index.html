@@ -1576,6 +1576,7 @@ function header() {
     <nav class="nav">
       <a href="#/courses">الكورسات</a>
       <a href="#/paths">المسارات</a>
+      <a href="#/free">كورسات مجانية</a>
       <a href="#/weekly">تحدي الأسبوع</a>
       <a href="#/challenge">تحدي ٧ أيام</a>
       <a href="#/play">لعبة سريعة</a>
@@ -2241,6 +2242,56 @@ NA.playAnswer = function (i) {
 
 
 
+
+/* ---------- كورسات مجانية (محتوى أصحابها — منعرضه جوه نويا بس) ---------- */
+const FREE = [
+  { id: "free-html", title: "كورس HTML و CSS كامل بالعربي", author: "Abdelrahman Gamal", field: "برمجة", level: "مبتدئ", list: "PLknwEmKsW8OuN04Odt2sJqt4aAnkp-iYA" },
+  { id: "free-python-1", title: "كورس بايثون كامل للمبتدئين", author: "Abdelrahman Gamal", field: "برمجة", level: "مبتدئ", list: "PLknwEmKsW8OsG8dnisr_-2WGyx7lpgGEE" },
+  { id: "free-python-2", title: "دورة تعلّم بايثون من الصفر (كاملة)", author: "Codezilla", field: "برمجة", level: "مبتدئ", list: "PLuXY3ddo_8nzrO74UeZQVZOb5-wIS6krJ" },
+  { id: "free-uiux", title: "كورس UI/UX من الصفر بالعربي", author: "Mina Boules Fouad", field: "تصميم", level: "مبتدئ", list: "PLmQ0KfqeaHAuud_Aav-94nfToArf6Uh4K" },
+  { id: "free-figma", title: "UI Design و Figma من الصفر للاحتراف", author: "Ehab Fayez", field: "تصميم", level: "متوسط", list: "PLjzhiGLyugKwnM6uN4NXhfpU8L7XvtDEv" },
+  { id: "free-forex-1", title: "كورس فوركس للمبتدئين", author: "فوركس يورز", field: "تداول", level: "مبتدئ", list: "PLvRFDlO5csQ7WSPmPBQcGV-FhkYpuUGzT" },
+  { id: "free-forex-2", title: "احتراف التداول بالفوركس", author: "محمد مهدي", field: "تداول", level: "متوسط", list: "PL-PTb_TfXbWK2A9C-9Yy-UCIdYFJTogbO" },
+  { id: "free-excel", title: "احترف أكسل — الكورس الكامل", author: "Mohamed Al Assaal", field: "أوفيس", level: "مبتدئ", list: "PLXlHqMRg9lAYiiutr-Ou0J1uU20T-5a4-" },
+  { id: "free-mkt-1", title: "كورس تسويق إلكتروني كامل", author: "Mohamed Elfiky", field: "تسويق", level: "مبتدئ", list: "PLZlI60SbgqKeNfQ26bLJDcVF1sQQT20sT" },
+  { id: "free-mkt-2", title: "التسويق الإلكتروني للمبتدئين", author: "محمد أبو عبد الله", field: "تسويق", level: "مبتدئ", list: "PLsO4nF1GHw-M6cgyUWEnQfT0YIZHOygsc" }
+];
+let freeField = "الكل";
+
+function freePage() {
+  const fields = ["الكل", ...new Set(FREE.map(f => f.field))];
+  const list = freeField === "الكل" ? FREE : FREE.filter(f => f.field === freeField);
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>كورسات مجانية</h1><p class="muted">كورسات كاملة من أصحابها، بتتفرج عليها جوه نويا — من غير ما تسيب المنصة</p></div></div>
+  <div class="wrap sec">
+    <div class="filters">${fields.map(f => `<button class="${f === freeField ? "on" : ""}" onclick="NA.setFreeField('${NA.esc(f)}')">${NA.esc(f)}</button>`).join("")}</div>
+    <div class="cgrid">${list.map(f => `<a class="ccard" href="#/free/${f.id}">
+      <div class="ccover">${f.field === "برمجة" ? "💻" : f.field === "تصميم" ? "🎨" : f.field === "تداول" ? "📈" : f.field === "تسويق" ? "📣" : "📊"}</div>
+      <div class="cbody"><div class="cmeta">${NA.esc(f.field)} · ${NA.esc(f.level)}</div>
+        <h3>${NA.esc(f.title)}</h3>
+        <p>بإعداد ${NA.esc(f.author)}</p>
+        <div class="cfoot"><span class="chip">مجاني</span><span class="go">اتفرج ←</span></div></div></a>`).join("")}</div>
+    <p class="muted small" style="margin-top:18px">المحتوى ده ملك أصحابه اللي أعدّوه، ونويا بتجمّعه في مكان واحد وتشغّله جوه المنصة. مش كورسات نويا.</p>
+  </div>`;
+}
+NA.setFreeField = (f) => { freeField = f; NA.route(); };
+
+function freeCoursePage(id) {
+  const f = FREE.find(x => x.id === id);
+  if (!f) return `<div class="wrap sec"><div class="empty"><b>الكورس مش موجود</b></div></div>`;
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> / <a href="#/free">كورسات مجانية</a> /</span><h1>${NA.esc(f.title)}</h1><p class="muted">بإعداد ${NA.esc(f.author)} · ${NA.esc(f.field)} · ${NA.esc(f.level)} · مجاني</p></div></div>
+  <div class="wrap sec">
+    <div style="position:relative;padding-top:56.25%;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(40,20,70,.8);background:#0E0B14">
+      <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${NA.esc(f.list)}" title="${NA.esc(f.title)}"
+        style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="lock" style="text-align:right;margin-top:18px">
+      <b>عن الكورس</b>
+      <p class="muted small" style="margin:6px 0 0">الكورس ده من إعداد ${NA.esc(f.author)}، وبيتعرض جوه نويا أكاديمي بمشغل داخلي. الدروس كلها بتشتغل بالترتيب في المشغل — مش بنحوّلك لأي موقع تاني.</p>
+    </div>
+    <div class="hud" style="margin-top:16px"><a class="btn ghost" href="#/free">رجوع للكورسات المجانية</a></div>
+  </div>`;
+}
+
 /* ---------- تحدي الأسبوع ---------- */
 function weeklyPage() {
   const st = NA.weekState();
@@ -2333,6 +2384,7 @@ NA.route = function () {
   else if (seg === "path") html = pathPage(a);
   else if (seg === "challenge") html = challengePage();
   else if (seg === "weekly") html = weeklyPage();
+  else if (seg === "free") html = a ? freeCoursePage(a) : freePage();
   else if (seg === "my") html = myPage();
   else if (seg === "cert") html = certPage(a);
   else if (seg === "verify") html = verifyPage(a);
