@@ -1194,6 +1194,7 @@ NA.markDone = async function (course, lessonId) {
     if (first) {
       await NA.award(10, { doneCount: done.length, codeLevels: NA.codeLevelsDone(), codeAll: NA.codeAllDone() });
       NA.toast("+١٠ نقاط ✅");
+      NA.bumpWeek();
     }
   } catch (e) { NA.toast("مش عارف أحفظ التقدم، جرّب تاني"); }
 };
@@ -1207,6 +1208,36 @@ NA.quizDone = async function (course, lid, perfect) {
     await NA.award(perfect ? 15 : 8, { quizPerfect: perfect, doneCount: (cur.done || []).length, codeLevels: NA.codeLevelsDone(), codeAll: NA.codeAllDone() });
     NA.toast(perfect ? "+١٥ نقطة 🧠" : "+٨ نقاط");
   } catch (e) { console.warn(e.message); }
+};
+
+
+/* ---------- تحدي الأسبوع ---------- */
+NA.weekKey = function () {
+  const d = new Date();
+  const day = d.getDay(); // 0=Sunday .. 6=Saturday
+  const back = (day + 1) % 7; // days since Saturday
+  const s = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
+  return s.getFullYear() + "-" + String(s.getMonth() + 1).padStart(2, "0") + "-" + String(s.getDate()).padStart(2, "0");
+};
+NA.WEEK_GOAL = 3;
+NA.WEEK_PTS = 30;
+NA.weekState = function () {
+  const w = (NA.state.chal && NA.state.chal.week) || {};
+  const key = NA.weekKey();
+  if (w.key !== key) return { key, count: 0, rewarded: false };
+  return { key, count: w.count || 0, rewarded: !!w.rewarded };
+};
+NA.bumpWeek = async function () {
+  if (!NA.state.user) return;
+  const st = NA.weekState();
+  const next = { key: st.key, count: st.count + 1, rewarded: st.rewarded };
+  if (next.count >= NA.WEEK_GOAL && !next.rewarded) {
+    next.rewarded = true;
+    await NA.award(NA.WEEK_PTS, {});
+    NA.toast("خلّصت تحدي الأسبوع! +" + NA.ar(NA.WEEK_PTS) + " نقطة 🏆");
+  }
+  try { await setDoc(doc(db, "challenge", NA.state.user.uid), { week: next }, { merge: true }); }
+  catch (e) { console.warn("week", e.message); }
 };
 
 /* ---------- التحدي اليومي ---------- */
@@ -1327,6 +1358,7 @@ NA.revokeReport = async function (token) {
   try {
     await setDoc(doc(db, "reports", token), { revoked: true, at: new Date().toISOString() }, { merge: true });
     if (NA.state.user) await setDoc(doc(db, "users", NA.state.user.uid), { parentToken: null }, { merge: true });
+    if (NA.state.me) NA.state.me.parentToken = null;
     return true;
   } catch (e) { return false; }
 };
@@ -1544,6 +1576,7 @@ function header() {
     <nav class="nav">
       <a href="#/courses">الكورسات</a>
       <a href="#/paths">المسارات</a>
+      <a href="#/weekly">تحدي الأسبوع</a>
       <a href="#/challenge">تحدي ٧ أيام</a>
       <a href="#/play">لعبة سريعة</a>
       <a href="#/my">حسابي</a>
@@ -2207,6 +2240,34 @@ NA.playAnswer = function (i) {
 };
 
 
+
+/* ---------- تحدي الأسبوع ---------- */
+function weeklyPage() {
+  const st = NA.weekState();
+  const pct = Math.min(100, Math.round(st.count * 100 / NA.WEEK_GOAL));
+  const d = new Date(); const left = (6 - ((d.getDay() + 1) % 7));
+  const done = st.count >= NA.WEEK_GOAL;
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>تحدي الأسبوع</h1><p class="muted">هدف صغير كل أسبوع — يتجدد السبت</p></div></div>
+  <div class="wrap sec narrow">
+    <div class="lock" style="text-align:right;background:linear-gradient(135deg,#3C2160,#4E2D7F 55%,#6C43A6);color:#fff;border:0">
+      <span class="chip" style="background:rgba(255,255,255,.16);color:#FFD9C9">تحدي هذا الأسبوع</span>
+      <h2 style="color:#fff;font-size:22px;margin:12px 0 6px">خلّص ${NA.ar(NA.WEEK_GOAL)} دروس من أي كورس</h2>
+      <p style="color:#D9CDF0;margin:0 0 14px">الجائزة: +${NA.ar(NA.WEEK_PTS)} نقطة تتحول لشارات وخصومات على كورساتك الجاية.</p>
+      <div class="xpbar" style="background:rgba(255,255,255,.18)"><i style="width:${pct}%;background:linear-gradient(90deg,#FF6933,#FF8A5B)"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#E8DEF8;margin-top:8px">
+        <span>${NA.ar(st.count)} من ${NA.ar(NA.WEEK_GOAL)} دروس</span>
+        <span>${done ? "خلصت التحدي ✓" : "فاضل " + NA.ar(left) + " يوم"}</span>
+      </div>
+    </div>
+    ${done ? `<div class="lock" style="text-align:right;margin-top:14px"><b>🏆 خدت جائزة الأسبوع</b><p class="muted small">+${NA.ar(NA.WEEK_PTS)} نقطة. التحدي الجديد يبدأ السبت.</p></div>`
+      : `<div class="hud" style="margin-top:16px"><a class="btn gold" href="#/courses">كمّل درس دلوقتي</a><a class="btn ghost" href="#/my">حسابي</a></div>`}
+    <div class="lock" style="text-align:right;margin-top:16px">
+      <b>إزاي بيتحسب؟</b>
+      <p class="muted small" style="margin:6px 0 0">كل درس بتخلّصه لأول مرة بيتحسب مرة واحدة. العداد بيبدأ من جديد كل يوم سبت، والنقاط بتتحول لشارات في حسابك.</p>
+    </div>
+  </div>`;
+}
+
 /* ---------- تقرير ولي الأمر ---------- */
 function paintParentBox() {
   const box = document.getElementById("parentLinkBox");
@@ -2271,6 +2332,7 @@ NA.route = function () {
   else if (seg === "paths") html = pathsPage();
   else if (seg === "path") html = pathPage(a);
   else if (seg === "challenge") html = challengePage();
+  else if (seg === "weekly") html = weeklyPage();
   else if (seg === "my") html = myPage();
   else if (seg === "cert") html = certPage(a);
   else if (seg === "verify") html = verifyPage(a);
