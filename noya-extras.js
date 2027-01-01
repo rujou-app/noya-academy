@@ -49,11 +49,12 @@
       const at = new Date(date + "T" + (time.length === 4 ? "0" + time : time) + ":00");
       if (isNaN(at)) { NA.toast("التاريخ أو الوقت مش مفهوم"); return; }
       const note = prompt("ملاحظة للطلبة (اختياري):") || "";
+      const link = safeLink(prompt("لينك الحصة الخارجي (جوجل ميت / زوم) — اختياري:") || "");
       try {
         await FS.addDoc(FS.collection(NA.db, "sessions"), {
           teacherId: NA.state.user.uid, teacherName: (NA.state.me && NA.state.me.name) || "",
           cid: c.id, courseTitle: c.title, kind: kind === "homework" ? "homework" : "lecture",
-          title, at: at.toISOString(), note, createdAt: new Date().toISOString()
+          title, at: at.toISOString(), note, link, createdAt: new Date().toISOString()
         });
         NA.toast("اتضافت ✅");
         paint();
@@ -64,6 +65,8 @@
     NA.addSessionForm = async function () {
       const g = id => (document.getElementById(id) || {}).value || "";
       const cid = g("sCourse"), kind = g("sKind"), title = g("sTitle").trim(), date = g("sDate"), time = g("sTime"), note = g("sNote").trim();
+      const rawLink = g("sLink").trim(), link = rawLink ? safeLink(rawLink) : "";
+      if (rawLink && !link) { NA.toast("اللينك مش صحيح — لازم يبدأ بـ https://"); return; }
       const course = NA.state.courses.find(c => c.id === cid);
       if (!course || !title || !date || !time) { NA.toast("كمّل الكورس والعنوان والتاريخ والوقت"); return; }
       const at = new Date(date + "T" + (time.length === 4 ? "0" + time : time) + ":00");
@@ -72,7 +75,7 @@
         await FS.addDoc(FS.collection(NA.db, "sessions"), {
           teacherId: NA.state.user.uid, teacherName: (NA.state.me && NA.state.me.name) || "",
           cid: course.id, courseTitle: course.title, kind: kind === "homework" ? "homework" : "lecture",
-          title, at: at.toISOString(), note, createdAt: new Date().toISOString()
+          title, at: at.toISOString(), note, link, createdAt: new Date().toISOString()
         });
         NA.toast("اتضافت ✅"); paint();
       } catch (e) { NA.toast("مش عارف أضيف: " + e.message); }
@@ -83,6 +86,13 @@
       catch (e) { NA.toast("مش عارف أشيل: " + e.message); }
     };
 
+
+    function safeLink(u) {
+      u = String(u || "").trim();
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
+    }
     /* ---------- الرسم ---------- */
     function schedCard(s, canDel) {
       const isHw = s.kind === "homework";
@@ -90,6 +100,9 @@
         <div class="ph"><span class="tag">${isHw ? "واجب" : "محاضرة"}</span><span>${fmt(s.at)}</span></div>
         <h5>${NA.esc(s.title)}</h5>
         <p class="muted small" style="margin:0">${NA.esc(s.courseTitle || "")}${s.note ? " · " + NA.esc(s.note) : ""}</p>
+        ${s.link && !isHw ? `<div class="hud" style="margin-top:10px;align-items:center">
+          <a class="btn gold sm" href="${NA.esc(safeLink(s.link))}" target="_blank" rel="noopener">دخول الحصة</a>
+          <span class="chip">أونلاين · لينك خارجي</span></div>` : ""}
         ${canDel ? `<button class="btn ghost sm" style="margin-top:8px" onclick="NA.delSession('${s.id}')">حذف</button>` : ""}
       </div>`;
     }
@@ -115,6 +128,8 @@
                 <div><label class="lbl">الوقت</label><input class="inp" id="sTime" type="time" value="19:00"></div>
               </div>
               <label class="lbl">ملاحظة (اختياري)</label><input class="inp" id="sNote" placeholder="مثال: هنحل أسئلة الطلبة">
+              <label class="lbl">لينك الحصة الخارجي (اختياري)</label><input class="inp" id="sLink" dir="ltr" placeholder="https://meet.google.com/...">
+              <p class="muted small" style="margin:6px 0 0">جوجل ميت أو زوم — الطالب هيلاقي زرار «دخول الحصة» في جدوله. سيبه فاضي لو الحصة جوه نويا لايف.</p>
               <button class="btn gold sm" style="margin-top:10px" onclick="NA.addSessionForm()">احفظ</button>
             </div>` : `<p class="muted small" style="margin-top:10px">اعمل كورس الأول عشان تقدر تضيف محاضرة.</p>`}
           </details>
