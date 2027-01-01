@@ -1008,6 +1008,14 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
 .cont .art{flex:0 0 auto}
 .ccov-art{display:grid;place-items:center;width:100%;height:100%}
 @media(max-width:760px){.cont{flex-direction:column-reverse;text-align:center}.cont .art{width:72px;height:72px}}
+/* بحث الكورسات المجانية */
+.fsearch{margin-bottom:14px}
+.fsearch input{width:100%;font-family:inherit;font-size:14px;padding:12px 16px;border:1px solid #E4DCF3;border-radius:14px;background:#fff;color:#241C35}
+.fsearch input:focus{outline:none;border-color:#B9A6E0}
+/* حالة فاضية للكورسات */
+.coursempty{text-align:center;background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:26px 20px}
+.coursempty b{display:block;font-size:17px;color:#241C35;margin-top:6px}
+.coursempty .hud{justify-content:center}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1895,7 +1903,11 @@ function home() {
     <section class="wrap sec">
       <div class="sec-head"><h2>الكورسات</h2><p>كل كورس بيتراجع قبل النشر.</p></div>
       ${normal.length ? `<div class="cgrid">${normal.map(courseCard).join("")}</div>` :
-      `<div class="empty"><b>لسه مفيش كورسات منشورة</b><p class="muted small">أول ما مدرّس ينشر كورس ويتراجع، هيظهر هنا فورًا.</p></div>`}
+      `<div class="coursempty">${artStudy(120)}
+        <b>الكورسات المدفوعة لسه بتتجهز</b>
+        <p class="muted small" style="margin:8px 0 16px">أول كورس بينزل بعد المراجعة. في الوقت ده تقدر تبدأ بفيديوهات مجانية كاملة، أو تجرّب امتحان سريع.</p>
+        <div class="hud"><a class="btn gold sm" href="#/free">فيديوهات مجانية</a><a class="btn ghost sm" href="#/exams">امتحان سريع</a></div>
+      </div>`}
     </section>
     <section class="wrap sec">
       <div class="sec-head"><h2>مسارات التعلّم</h2><p>كورسات ورا بعض بترتيب، عشان توصل لهدف كامل.</p></div>
@@ -2487,6 +2499,7 @@ const FDESC = {
   "مهارات":"وقت وتنظيم وأساسيات الشغل"
 };
 let freeField = "الكل";
+let freeQ = "";
 
 function fcover(f) {
   return `<div class="fcov">
@@ -2514,18 +2527,33 @@ function freePage() {
   return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>كورسات مجانية</h1>
     <p class="muted">${NA.ar(FREE.length)} كورس و${NA.ar(total)} درس من إعداد أصحابها — بتتفرج عليها جوه نويا، من غير ما تسيب المنصة</p></div></div>
   <div class="wrap sec">
+    <div class="fsearch"><input id="fq" placeholder="دوّر على كورس أو مدرّس…" value="${NA.esc(freeQ)}" oninput="NA.setFreeQ(this.value)"></div>
     <div class="fbar">
       <button class="${freeField === "الكل" ? "on" : ""}" onclick="NA.setFreeField('الكل')">كل المجالات</button>
       ${fields.map(f => `<button class="${f === freeField ? "on" : ""}" onclick="NA.setFreeField('${NA.esc(f)}')">${NA.esc(f)}</button>`).join("")}
     </div>
-    ${shown.map(f => `<section class="fgroup">
+    <div class="fgroups">${shown.map(f => `<section class="fgroup">
       <header class="fghead"><h2>${NA.esc(f)}</h2><p>${NA.esc(FDESC[f] || "")}</p></header>
       <div class="fgridc">${FREE.filter(x => x.field === f).sort(sortN).map(fcard).join("")}</div>
-    </section>`).join("")}
+    </section>`).join("")}</div>
     <p class="muted small" style="margin-top:26px">المحتوى ملك اللي أعدّوه، ونويا بتجمّعه في مكان واحد وبتشغّله بمشغل داخلي. مش كورسات نويا، ومفيش لينكات بتطلّعك برّه المنصة.</p>
   </div>`;
 }
 NA.setFreeField = (f) => { freeField = f; NA.route(); };
+NA.setFreeQ = (v) => {
+  freeQ = v;
+  const q = (v || "").trim().toLowerCase();
+  const all = FREE.filter(x => (freeField === "الكل" || x.field === freeField) &&
+    (!q || x.title.toLowerCase().includes(q) || x.author.toLowerCase().includes(q) || x.field.includes(q)));
+  const box = document.querySelector(".fgroups");
+  if (!box) return;
+  if (!all.length) { box.innerHTML = `<div class="empty"><b>مفيش كورس بالاسم ده</b><p class="muted small" style="margin:8px 0 0">جرّب كلمة تانية، أو اختار مجال من الفوق.</p></div>`; return; }
+  const groups = FORDER.filter(f => all.some(x => x.field === f));
+  box.innerHTML = groups.map(f => `<section class="fgroup">
+      <header class="fghead"><h2>${NA.esc(f)}</h2><p>${NA.esc(FDESC[f] || "")}</p></header>
+      <div class="fgridc">${all.filter(x => x.field === f).sort((a,b)=>b.n-a.n).map(fcard).join("")}</div>
+    </section>`).join("");
+};
 
 function freeCoursePage(id) {
   const f = FREE.find(x => x.id === id);
