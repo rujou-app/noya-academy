@@ -1705,6 +1705,66 @@ function teacherPage(uid){
 }
 
 
+
+
+/* ---------- تحقق وشهادة ---------- */
+const QR_CSS = `<style>
+.qrwrap{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.qrwrap img{border-radius:12px}
+.qrwrap span{font-size:12px;color:var(--muted)}
+.vok{display:flex;align-items:center;gap:14px;justify-content:space-between;background:linear-gradient(135deg,#F1FBF7,#F7FDFA);border:1px solid #CDEEE4;border-radius:22px;padding:16px 18px}
+.vok-badge{background:#0E7A63;color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700}
+.vok-qr{border-radius:14px;background:#fff;padding:6px;border:1px solid #CDEEE4}
+</style>`;
+
+/* ---------- خريطة التعلّم ---------- */
+const TREE_CSS = `<style>
+.tree{position:relative;margin:6px 0 4px;padding-inline:2px}
+.tnode{display:grid;grid-template-columns:1fr 62px 1fr;align-items:center;margin-bottom:14px;opacity:0;transform:translateY(14px);animation:tin .5s ease forwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes tin{to{opacity:1;transform:none}}
+.torb{grid-column:2;justify-self:center;position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-family:"Reem Kufi",system-ui;font-size:18px;background:#F3EDFF;color:var(--purple);border:2px solid #E3D8F6;z-index:2}
+.tnode:not(:last-child) .torb:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);width:3px;height:calc(100% + 14px);background:#E9E0F8;z-index:-1}
+.tcard{grid-column:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow-sm);transition:.25s}
+.tnode:nth-child(even) .tcard{grid-column:3}
+.tcard b{display:block;font-size:15px;margin-bottom:4px}
+.tcard span{display:block;font-size:12.5px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.tcard .tfoot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tnode.done .torb{background:linear-gradient(135deg,#0E7A63,#14A98B);color:#fff;border-color:transparent;box-shadow:0 0 0 6px rgba(14,122,99,.10),0 14px 26px -14px rgba(14,122,99,.65)}
+.tnode.done .tcard{border-color:#CDEEE4;background:#FAFFFD}
+.tnode.cur .torb{background:linear-gradient(135deg,var(--purple),var(--purple-2));color:#fff;border-color:transparent;animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(78,45,127,.35)}50%{box-shadow:0 0 0 12px rgba(78,45,127,0)}}
+.tnode.cur .tcard{border-color:#D9C9F5;box-shadow:0 20px 40px -30px rgba(78,45,127,.8)}
+.tnode.locked .torb{background:#F6F4FA;color:#B6AECC;border-style:dashed}
+.tnode.locked .tcard{opacity:.72}
+.tnode .now{font-size:11px;color:var(--orange);font-weight:700}
+@media(max-width:640px){
+  .tnode{grid-template-columns:44px 1fr;gap:8px;padding-inline:2px}
+  .torb{grid-column:1;width:42px;height:42px;font-size:15px}
+  .tcard,.tnode:nth-child(even) .tcard{grid-column:2}
+}
+</style>`;
+
+function skillTree(cid, lessons, done, enrolled) {
+  let cur = lessons.findIndex(l => !done.includes(l.id));
+  if (cur === -1) cur = lessons.length - 1;
+  return `${TREE_CSS}<div class="tree">${lessons.map((l, i) => {
+    const d = done.includes(l.id);
+    const locked = !!enrolled && !d && i > 0 && !done.includes(lessons[i - 1].id);
+    const isCur = i === cur && !d;
+    const cls = d ? "done" : locked ? "locked" : "open";
+    return `<div class="tnode ${cls} ${isCur ? "cur" : ""}" style="--i:${i}">
+      <div class="torb">${d ? "✓" : NA.ar(i + 1)}</div>
+      <div class="tcard">
+        <b>${NA.esc(l.title)}${isCur ? ` <span class="now">· أنت هنا</span>` : ""}</b>
+        <span>${NA.esc(l.summary || "")}</span>
+        <div class="tfoot"><span class="chip">${NA.ar(l.mins || 10)} دقيقة</span>
+          ${locked ? `<span class="muted small">يتفتح بعد المستوى اللي قبله</span>`
+                   : `<a class="btn ghost sm" href="#/lesson/${cid}/${l.id}">${d ? "راجع" : "ابدأ"}</a>`}</div>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
 /* ---------- ملفات PDF ---------- */
 const PDF_CSS = `<style>.pdfbox{margin:16px 0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--shadow-sm)}
 .pdfbox .pdfhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}
@@ -1746,18 +1806,7 @@ function coursePage(id) {
       ${!S.user ? `<div class="lock"><b>سجّل دخول عشان تحفظ تقدمك</b><p class="muted small">الدخول بحساب جوجل، ومجاني.</p><button class="btn gold" onclick="NA.signIn()">دخول</button></div>` :
       !NA.enrolled(c.id) ? `<div class="lock"><b>ابدأ الكورس</b><p class="muted small">أول درس مفتوح مجانًا — جرّبه قبل ما تسجل.</p><button class="btn gold" onclick="NA.enroll('${c.id}')">اشترك وابدأ</button></div>` : ""}
       <h2 style="font-size:20px;margin:22px 0 12px">${isLevels ? "المستويات" : "محتوى الكورس"}</h2>
-      ${isLevels ? `<div class="lvlgrid">${lessons.map((l, i) => {
-        const d = done.includes(l.id);
-        const prevDone = i === 0 || done.includes(lessons[i - 1].id);
-        const locked = S.user && NA.enrolled(c.id) && !d && !prevDone;
-        return `<div class="lvl ${d ? "done" : ""} ${locked ? "lock" : ""}">
-          <div class="num">${d ? "✓" : NA.ar(i + 1)}</div>
-          <h4>${NA.esc(l.title)}</h4>
-          <p>${NA.esc(l.summary || "")}</p>
-          <div class="foot"><span class="chip">${NA.ar(l.mins || 10)} د</span>
-          ${locked ? `<span class="muted small">اقفل المستوى اللي قبله</span>` : `<a class="btn ghost sm" href="#/lesson/${c.id}/${l.id}">${d ? "راجع" : "افتح"}</a>`}</div>
-        </div>`;
-      }).join("")}</div>` : lessons.map((l, i) => `<a class="lrow" href="#/lesson/${c.id}/${l.id}">
+      ${isLevels ? skillTree(c.id, lessons, done, S.user && NA.enrolled(c.id)) : lessons.map((l, i) => `<a class="lrow" href="#/lesson/${c.id}/${l.id}">
           <span class="lnum">${done.includes(l.id) ? "✓" : NA.ar(i + 1)}</span>
           <span class="ltxt"><b>${NA.esc(l.title)}</b><i>${NA.esc(l.unitTitle || "")} · ${NA.ar(l.mins || 10)} دقيقة</i></span>
           ${i === 0 && firstFree ? `<span class="chip g">مجاني</span>` : ""}
@@ -1957,7 +2006,7 @@ function certPage(cid) {
   if (pct < 100) return `<div class="wrap sec"><div class="lock"><b>الشهادة لسه مقفولة</b><p class="muted small">خلّص كل دروس «${NA.esc(c.title)}» وهتتفتح.</p><div class="xpbar" style="margin:12px 0"><i style="width:${pct}%"></i></div><a class="btn ghost" href="#/course/${cid}">كمّل الكورس</a></div></div>`;
   const code = NA.certCode(c.id);
   const vlink = location.origin + location.pathname + "#/verify/" + code;
-  return `<div class="page-head"><div class="wrap"><h1>شهادتك 🎉</h1><p class="muted">مطابقة لبياناتك المسجلة عندنا</p></div></div>
+  return QR_CSS + `<div class="page-head"><div class="wrap"><h1>شهادتك 🎉</h1><p class="muted">مطابقة لبياناتك المسجلة عندنا</p></div></div>
   <div class="wrap sec narrow">
     <div class="cert">
       <div class="cert-top"><span>NOYA ACADEMY</span><span>نويا أكاديمي</span></div>
@@ -1975,6 +2024,7 @@ function certPage(cid) {
     <div class="lock" style="margin-top:16px;text-align:right">
       <b>التحقق من الشهادة</b>
       <p class="muted small">أي حد يقدر يتأكد إن الشهادة دي حقيقية من اللينك ده.</p>
+      <div class="qrwrap"><img alt="QR" width="170" height="170" src="https://api.qrserver.com/v1/create-qr-code/?size=340x340&margin=6&data=${encodeURIComponent(vlink)}"><span>امسح الكود للتحقق من الشهادة</span></div>
       <div class="vcode" dir="ltr" style="word-break:break-all">${NA.esc(vlink)}</div>
       <button class="btn ghost sm" style="margin-top:8px" onclick="navigator.clipboard.writeText('${vlink}');NA.toast('اتنسخ')">انسخ اللينك</button>
     </div>
@@ -1982,7 +2032,7 @@ function certPage(cid) {
 }
 
 function verifyPage(code) {
-  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>التحقق من شهادة</h1><p class="muted">بيانات الشهادة من سجل الأكاديمية مباشرة</p></div></div>
+  return QR_CSS + `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>التحقق من شهادة</h1><p class="muted">بيانات الشهادة من سجل الأكاديمية مباشرة</p></div></div>
   <div class="wrap sec narrow"><div id="vres"><div class="muted small">بيتحقق…</div></div>
   <div class="lock" style="margin-top:16px;text-align:right"><b>عندك كود شهادة؟</b>
     <div class="hud" style="margin-top:8px"><input id="vcodein" class="inp" placeholder="NY-XXX-XXX" dir="ltr" style="max-width:220px">
@@ -2128,7 +2178,10 @@ async function checkVerify(code) {
   if (!el) return;
   const c = await NA.findCert(code);
   if (!c) { el.innerHTML = `<div class="lock"><b style="color:#B42318">مفيش شهادة بالكود ده</b><p class="muted small">اتأكد من الكود، أو الكود ممكن يكون قديم.</p></div>`; return; }
-  el.innerHTML = `<div class="lock" style="text-align:right">
+  const vurl = location.origin + location.pathname + "#/verify/" + code;
+  el.innerHTML = `<div class="vok"><span class="vok-badge">شهادة متحققة ✓</span>
+    <img class="vok-qr" alt="QR" width="120" height="120" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(vurl)}"></div>
+    <div class="lock" style="text-align:right;margin-top:12px">
     <div class="vrow"><span>الاسم</span><b>${NA.esc(c.name)}</b></div>
     <div class="vrow"><span>الكورس</span><b>${NA.esc(c.courseTitle)}</b></div>
     <div class="vrow"><span>تاريخ الإتمام</span><b>${NA.fmtDate(c.date)}</b></div>
