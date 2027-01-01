@@ -222,6 +222,16 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .qres .hud .btn{padding:11px 20px;font-size:14px}
 @media(max-width:900px){.quizcard{grid-template-columns:1fr}.quizside{padding:26px 22px}.quizbox{padding:22px}}
 
+
+/* آراء — شرح + حالة فاضية */
+.rev-how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 auto 22px;max-width:900px}
+@media(max-width:760px){.rev-how{grid-template-columns:1fr}}
+.rev-how .rh{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow-sm)}
+.rev-how .rh b{display:block;font-size:14px;color:var(--ink);margin-bottom:3px}
+.rev-how .rh span{font-size:12.5px;color:var(--muted);line-height:1.6}
+.rev-how .n{width:28px;height:28px;border-radius:9px;background:#F3EDFF;color:var(--purple);display:grid;place-items:center;font-family:var(--f-head);font-size:13px;flex:0 0 auto}
+.reviews .empty{max-width:620px;margin:0 auto;background:#fff;border:1px solid var(--line);border-style:solid;box-shadow:var(--shadow-sm)}
+
 </style>
 </head>
 <body>
@@ -310,6 +320,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
         <p>الكورسات المنشورة على نويا أكاديمي دلوقتي. أول درس في كل كورس مفتوح تجربه قبل ما تشترك.</p>
       </div>
       <div class="filters" id="filters"></div>
+      <div class="filters" id="lfilters" style="margin-top:-16px"></div>
       <div class="cgrid" id="cgrid"><div class="empty">بيتم تحميل الكورسات…</div></div>
     </div>
   </section>
@@ -333,6 +344,11 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
       <div class="sec-head">
         <h2>آراء الطلبة</h2>
         <p>الآراء اللي بتظهر هنا بتتكتب من طلبة خلّصوا كورسات فعلًا — مفيش آراء مكتوبة من إحنا.</p>
+      </div>
+      <div class="rev-how">
+        <div class="rh"><span class="n">١</span><div><b>تخلّص الكورس</b><span>الآراء بتتكتب بعد إتمام الكورس فعلًا، مش قبل كده.</span></div></div>
+        <div class="rh"><span class="n">٢</span><div><b>تكتب رأيك من حسابك</b><span>من صفحة الكورس في حسابك على المنصة، باسمك الحقيقي.</span></div></div>
+        <div class="rh"><span class="n">٣</span><div><b>يظهر بعد المراجعة</b><span>بنراجع إنه من طالب حقيقي قبل النشر — مفيش رأي مكتوب من إحنا.</span></div></div>
       </div>
       <div class="empty" id="reviews">
         <b>لسه مفيش آراء منشورة</b>
@@ -504,6 +520,8 @@ document.getElementById("yr").textContent = new Date().getFullYear();
 
 let courses = [], active = "الكل";
 
+let activeLevel = "الكل";
+
 function paint() {
   const list = courses.filter(c => c.status !== "draft");
   const subjects = [...new Set(list.map(c => c.subject).filter(Boolean))];
@@ -512,7 +530,17 @@ function paint() {
     `<button class="${s === active ? "on" : ""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
   f.querySelectorAll("button").forEach(b => b.onclick = () => { active = b.dataset.s; paint(); });
 
-  const shown = active === "الكل" ? list : list.filter(c => c.subject === active);
+  const levels = [...new Set(list.map(c => c.level).filter(Boolean))];
+  const lf = document.getElementById("lfilters");
+  if (lf) {
+    if (levels.length > 1) {
+      lf.innerHTML = ["كل المستويات", ...levels].map(l =>
+        `<button class="${l === activeLevel ? "on" : ""}" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+      lf.querySelectorAll("button").forEach(b => b.onclick = () => { activeLevel = b.dataset.l; paint(); });
+    } else { lf.innerHTML = ""; }
+  }
+  let shown = active === "الكل" ? list : list.filter(c => c.subject === active);
+  if (activeLevel !== "الكل") shown = shown.filter(c => c.level === activeLevel);
   const grid = document.getElementById("cgrid");
   grid.innerHTML = shown.length ? shown.map(c => `
     <a class="ccard" href="index.html#/course/${esc(c.id)}">
