@@ -978,6 +978,24 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
   .exhero{flex-direction:column;text-align:center}
   .exscore{font-size:30px}
 }
+/* صفحات قانونية */
+.legal{background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:22px 24px;font-size:14px;line-height:2;color:#3B3350}
+.legal h3{font-size:15.5px;color:#241C35;margin:18px 0 6px}
+.legal h3:first-child{margin-top:0}
+.legal p{margin:0}
+/* حجز */
+.bkform{background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:20px 22px;display:grid;gap:12px}
+.bkform label{display:grid;gap:6px;font-size:13px;color:#4A4458}
+.bkform input{font-family:inherit;font-size:14px;padding:11px 13px;border:1px solid #E4DCF3;border-radius:12px;background:#FCFBFF;color:#241C35}
+.bkdone{background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:24px;text-align:center}
+.bkcheck{width:52px;height:52px;border-radius:50%;background:#EFF7F1;display:grid;place-items:center;margin:0 auto 12px}
+.bkcash{display:flex;align-items:center;justify-content:center;gap:12px;background:#FBF9FF;border:1px dashed #D9CDF0;border-radius:14px;padding:14px}
+.bkcash span{font-family:var(--f-head);font-size:22px;color:#4E2D7F;letter-spacing:.06em}
+@media(max-width:430px){
+  .hero h1{font-size:30px;line-height:1.28}
+  .hero{padding:38px 0 26px}
+  .hero .lead{font-size:15px;line-height:1.85}
+}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1719,43 +1737,29 @@ function footer() {
       </div>
       <div><h5>المنصة</h5><a href="#/courses">الكورسات</a><a href="#/paths">المسارات</a><a href="#/challenge">تحدي ٧ أيام</a><a href="#/my">حسابي</a></div>
       <div><h5>للمدرسين</h5><a href="teachers.html">قدّم كورسك</a><a href="teachers.html#/terms">الشروط والأرباح</a><a href="teachers.html#/live">نويا لايف</a></div>
-      <div><h5>تواصل</h5><a href="tel:+201152080027" dir="ltr">01152080027</a><a href="https://wa.me/201152080027" target="_blank" rel="noopener">واتساب</a><a href="#/faq">الأسئلة الشائعة</a><a href="#/contact">اتصل بينا</a></div>
+      <div><h5>تواصل</h5><a href="tel:+201152080027" dir="ltr">01152080027</a><a href="https://wa.me/201152080027" target="_blank" rel="noopener">واتساب</a><a href="#/faq">الأسئلة الشائعة</a><a href="#/contact">اتصل بينا</a><a href="#/terms">شروط الاستخدام</a><a href="#/privacy">سياسة الخصوصية</a></div>
     </div>
     <div class="fbot"><span>© ٢٠٢٦ نويا أكاديمي</span><span>صُنع بهدف إن التعليم يبقى أسهل</span></div>
   </div></footer>`;
 }
 
 function heroArt() {
+  const pts = P();
+  const lessonsDone = Object.keys(NA.state.progress || {}).reduce((a, k) => a + ((NA.state.progress[k] || {}).done || []).length, 0);
+  const streak = (S.me && S.me.streak) || 0;
+  const real = !!S.user;
   return `<div class="hcard">
-    <div class="hc-top"><span class="hc-dot"></span><span>لوحة تقدمك</span><span class="hc-lvl">مستوى ٣</span></div>
+    <div class="hc-top"><span class="hc-dot"></span><span>لوحة تقدمك</span></div>
     <div class="hc-body">
-      <div class="hc-row"><b>٢٤٠</b><span>نقطة</span></div>
-      <div class="xpbar" style="margin:10px 0 4px"><i style="width:62%"></i></div>
-      <div class="hc-small">باقي ٦٠ نقطة للمستوى اللي بعده</div>
-      <div class="hc-badges"><span>🌱</span><span>🧠</span><span>🔥</span><span class="off">🏅</span><span class="off">🚀</span></div>
+      ${real ? `<div class="hc-row"><b>${NA.ar(pts)}</b><span>نقطة</span></div>
+      <div class="xpbar" style="margin:10px 0 12px"><i style="width:${Math.min(100, pts % 100)}%"></i></div>
       <div class="hc-tiles">
-        <div class="hc-tile"><b>٣</b><span>كورسات</span></div>
-        <div class="hc-tile"><b>٤</b><span>أيام متتالية</span></div>
-        <div class="hc-tile"><b>١٢</b><span>درس</span></div>
-      </div>
+        <div class="hc-tile"><b>${NA.ar(lessonsDone)}</b><span>درس خلصته</span></div>
+        <div class="hc-tile"><b>${NA.ar(streak)}</b><span>أيام متتالية</span></div>
+      </div>`
+      : `<div style="display:flex;justify-content:center;padding:6px 0 4px">${artStudy(96)}</div>
+      <div class="hc-small" style="text-align:center;margin:0">سجّل دخول عشان تشوف نقاطك وتقدمك هنا</div>`}
     </div></div>`;
-}
-
-/* ---------- كروت ---------- */
-function hud() {
-  const lv = NA.level();
-  const nextPct = lv.next ? Math.min(100, Math.round(P() / lv.next * 100)) : 100;
-  return `<div class="lvlcard">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-      <div>
-        <h3>أهلاً ${NA.esc((S.me && S.me.name) || "يا صديقي")} 👋</h3>
-        <p style="opacity:.9;font-size:13px;margin:0">مستواك: <b>${lv.name}</b> · ${NA.ar(P())} نقطة</p>
-      </div>
-      <div class="big">${lv.n ? NA.ar(lv.n) : "٠"}</div>
-    </div>
-    <div class="xpbar" style="margin-top:14px"><i style="width:${nextPct}%"></i></div>
-    <p style="font-size:12px;opacity:.85;margin:8px 0 0">${lv.next ? "باقي " + NA.ar(Math.max(0, lv.next - P())) + " نقطة للمستوى اللي بعده" : "وصلت لأعلى مستوى 🎉"}</p>
-  </div>`;
 }
 
 function courseCard(c) {
@@ -2051,9 +2055,10 @@ function coursePage(id) {
         <span class="chip">${NA.ar(lessons.length)} درس</span>
         <span class="chip">${c.price ? NA.ar(c.price) + " جنيه" : "مجانًا"}</span>
         ${isLevels ? `<span class="chip y">🎮 بالمستويات</span>` : ""}
-        ${S.user && NA.enrolled(c.id) ? `<span class="chip g">تقدمك ${NA.ar(pct)}٪</span>` : `<span class="chip g">أول درس مجاني</span>`}
+        ${S.user && NA.enrolled(c.id) ? `<span class="chip g">تقدمك ${NA.ar(pct)}٪</span>` : (c.price ? `<span class="chip g">احجز مكانك</span>` : `<span class="chip g">أول درس مجاني</span>`)}
       </div>
-      ${S.user && NA.enrolled(c.id) ? `<div class="xpbar" style="margin-top:12px;max-width:420px"><i style="width:${pct}%"></i></div>` : ""}
+      ${S.user && NA.enrolled(c.id) ? `<div class="xpbar" style="margin-top:12px;max-width:420px"><i style="width:${pct}%"></i></div>`
+        : (c.price ? `<div class="hud" style="margin-top:14px"><a class="btn gold" href="#/book/${c.id}">احجز مكانك — ${NA.ar(c.price)} جنيه</a><a class="btn ghost" href="#/free">فيديوهات مجانية</a></div>` : "")}
     </div></div>
     ${c.teacherId && c.teacherId !== "noya" ? `<div class="wrap" style="max-width:920px"><a class="tstrip" href="#/t/${c.teacherId}"><span class="av">${tAvatar(c.teacherName, (S.teacher && S.teacher.uid === c.teacherId && S.teacher.photo) || "")}</span><span><b>${NA.esc(c.teacherName || "مدرّس الكورس")}</b><i>مدرّس الكورس</i></span><span class="go">الملف ←</span></a></div>` : ""}
     <div class="wrap sec">
@@ -2694,6 +2699,103 @@ function finishExam() {
   if (S.user && pct >= 80) NA.award(15, { examPerfect: true });
 }
 
+
+/* ---------- شروط الاستخدام والخصوصية ---------- */
+function legalShell(title, body) {
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>${title}</h1>
+    <p class="muted">آخر تحديث: يناير ٢٠٢٧</p></div></div>
+  <div class="wrap sec narrow"><div class="legal">${body}</div></div>`;
+}
+
+function termsPage() {
+  return legalShell("شروط الاستخدام", `
+    <h3>١) مين إحنا</h3>
+    <p>نويا أكاديمي منصة كورسات عربية تتبع لشركة نويا. بنجمع كورسات من مدرسين ومحترفين في مكان واحد، وبنعرض محتوى مجاني ملك أصحابه بيتشغّل جوه المنصة.</p>
+    <h3>٢) الحساب</h3>
+    <p>بتدخل بحساب جوجل. إنت مسؤول عن أي نشاط على حسابك، ولو حصل استخدام غير مصرح بيه بلّغنا على 01152080027.</p>
+    <h3>٣) الكورسات المدفوعة والحجز</h3>
+    <p>لما تحجز كورس مدفوع، بيظهرلك رقم فودافون كاش وإنت بتبعت التحويل. الحجز بيفضل «قيد التأكيد» لحد ما فريق نويا يتأكد من التحويل، وبعدها الكورس بيتفتح على حسابك. لو التحويل مش وصل، الحجز بيتلغي ومفيش أي خصم.</p>
+    <h3>٤) الاسترجاع</h3>
+    <p>لو الكورس ما اتفتحش أو فيه مشكلة تقنية من عندنا، بنرجّع المبلغ كامل. لو بدأت الكورس وخلصت أكتر من ربع دروسه، الاسترجاع بيبقى تقديري على حسب الحالة.</p>
+    <h3>٥) المحتوى والملكية</h3>
+    <p>الكورسات ملك المدرّسين اللي أعدّوها. الفيديوهات المجانية ملك أصحابها وبتتعرض بمشغل يوتيوب جوه المنصة. ممنوع تنزيل أو إعادة نشر أي محتوى من غير إذن صاحبه.</p>
+    <h3>٦) السلوك</h3>
+    <p>ممنوع السب أو التحرش أو نشر محتوى مخالف في صفحات المساعدة والأسئلة. أي حساب بيتكرر منه ده بيتوقف.</p>
+    <h3>٧) تعديل الشروط</h3>
+    <p>لو الشروط اتغيرت، بنكتب التاريخ فوق وبنبلّغ المستخدمين بأي تغيير مهم.</p>
+    <h3>٨) التواصل</h3>
+    <p>أي سؤال: 01152080027 (اتصال أو واتساب).</p>`);
+}
+
+function privacyPage() {
+  return legalShell("سياسة الخصوصية", `
+    <h3>١) إيه اللي بنجمعه</h3>
+    <p>الاسم والإيميل والصورة من حساب جوجل لما تدخل، وتقدمك في الدروس والنقاط والشهادات، ورقم الموبايل لو كتبته في حجز أو نموذج تواصل.</p>
+    <h3>٢) بنستخدمه في إيه</h3>
+    <p>عشان نفتحلك الكورسات وتحفظ تقدمك، ونأكد الحجوزات، ونبعتلك تذكير بالدروس اللي محتاجة مراجعة. مفيش إعلانات ومفيش بيع بيانات.</p>
+    <h3>٣) مين بيشوفه</h3>
+    <p>إنت، وفريق نويا للأجزاء اللي بتخص الحجز والدعم. تقرير ولي الأمر بيوري التقدم بس، ومش بيدي وصول لحسابك.</p>
+    <h3>٤) فين بيتحفظ</h3>
+    <p>البيانات بتتحفظ على خدمات جوجل (Firebase) بصلاحيات محدودة. الدخول بحساب جوجل، ومفيش كلمات سر بتتخزن عندنا.</p>
+    <h3>٥) الكوكيز</h3>
+    <p>بنستخدم تخزين محلي بسيط عشان نفتكر تقدمك على نفس الجهاز. مش بنستخدم كوكيز إعلانات.</p>
+    <h3>٦) الفيديوهات</h3>
+    <p>فيديوهات الكورسات المجانية من يوتيوب وبتتحمّل لما تدوس تشغيل، وساعتها يوتيوب بيطبق سياسته. مفيش فيديو بيتحمّل من غير ما تطلبه.</p>
+    <h3>٧) حقوقك</h3>
+    <p>تقدر تطلب مسح بياناتك أو تصحيحها في أي وقت على 01152080027، وبننفّذ في مدة أقصاها ٣٠ يوم.</p>
+    <h3>٨) الأطفال</h3>
+    <p>المنصة موجّهة لطلبة من سن ١٣ سنة وطالع. لو عندك أقل من كده، لازم ولي الأمر يوافق.</p>`);
+}
+
+/* ---------- الحجز ---------- */
+const BKEY = "noya_bookings_v1";
+function bookingsLocal() { try { return JSON.parse(localStorage.getItem(BKEY) || "[]"); } catch (e) { return []; } }
+function bookingsSave(l) { localStorage.setItem(BKEY, JSON.stringify(l)); }
+
+function bookPage(cid) {
+  const c = S.courses.find(x => x.id === cid);
+  if (!c) return `<div class="wrap sec"><div class="empty"><b>الكورس مش موجود</b></div></div>`;
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="#/course/${c.id}">${NA.esc(c.title)}</a> /</span><h1>احجز مكانك</h1>
+    <p class="muted">${NA.esc(c.title)} · ${c.price ? NA.ar(c.price) + " جنيه" : "مجانًا"}</p></div></div>
+  <div class="wrap sec narrow"><div id="bookbox">
+    <div class="bkform">
+      <label>الاسم<input id="bkname" placeholder="اسمك زي ما تحب يظهر" value="${NA.esc((NA.state.me && NA.state.me.name) || "")}"></label>
+      <label>رقم الموبايل<input id="bkphone" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr"></label>
+      <label>إيميل (اختياري)<input id="bkemail" inputmode="email" placeholder="لو عايز الفاتورة على الإيميل" dir="ltr"></label>
+      <button class="btn gold" onclick="NA.book('${c.id}')">تأكيد الحجز</button>
+      <p class="muted small" id="bkmsg" style="margin:10px 0 0"></p>
+    </div></div></div>`;
+}
+function loadBook() {}
+
+NA.book = async function (cid) {
+  const c = S.courses.find(x => x.id === cid); if (!c) return;
+  const name = (document.getElementById("bkname") || {}).value || "";
+  const phone = (document.getElementById("bkphone") || {}).value || "";
+  const email = (document.getElementById("bkemail") || {}).value || "";
+  const msg = document.getElementById("bkmsg");
+  if (name.trim().length < 3) { if (msg) msg.textContent = "اكتب اسمك."; return; }
+  if (!/^01[0-9]{9}$/.test(phone.trim())) { if (msg) msg.textContent = "رقم الموبايل لازم يبقى ١١ رقم ويبدأ بـ 01."; return; }
+  const row = { cid, course: c.title, price: c.price || 0, name: name.trim(), phone: phone.trim(), email: email.trim(),
+    status: "pending", at: new Date().toISOString(), uid: (S.user && S.user.uid) || "" };
+  let ok = false;
+  try {
+    const { collection, addDoc } = NA._fs;
+    await addDoc(collection(NA.db, "bookings"), row); ok = true;
+  } catch (e) { ok = false; }
+  const l = bookingsLocal(); l.unshift(row); bookingsSave(l);
+  const box = document.getElementById("bookbox");
+  if (!box) return;
+  box.innerHTML = `<div class="bkdone">
+      <div class="bkcheck"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#2C6B4F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <b>حجزك اتسجل — قيد التأكيد</b>
+      <p class="muted small" style="margin:8px 0 14px">حوّل ${c.price ? NA.ar(c.price) + " جنيه" : "المبلغ"} على فودافون كاش على الرقم ده، وابعت صورة التحويل على واتساب:</p>
+      <div class="bkcash"><span dir="ltr">01024896075</span><a class="btn ghost sm" href="https://wa.me/201152080027?text=${encodeURIComponent("حجز كورس: " + c.title + " — الاسم: " + row.name)}" target="_blank" rel="noopener">ابعت التحويل</a></div>
+      <p class="muted small" style="margin-top:12px">أول ما نويا تتأكد من التحويل، الكورس بيتفتح على حسابك. الحجز محفوظ باسم ${NA.esc(row.name)} ورقم ${NA.esc(row.phone)}.${ok ? "" : " (اتحفظ على جهازك — لو حبيت يتحفظ على حسابك سجّل دخول الأول.)"}</p>
+      <div class="hud" style="margin-top:14px"><a class="btn ghost" href="#/my">حسابي</a><a class="btn ghost" href="#/courses">كورسات تانية</a></div>
+    </div>`;
+};
+
 /* ---------- ناس تساعد ناس ---------- */
 const HKEY = "noya_help_v1";
 function helpLocal() { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; } }
@@ -2916,6 +3018,9 @@ NA.route = function () {
   else if (seg === "help") html = helpPage();
   else if (seg === "exams") html = examsPage();
   else if (seg === "exam") html = examPage(a);
+  else if (seg === "terms") html = termsPage();
+  else if (seg === "privacy") html = privacyPage();
+  else if (seg === "book") html = bookPage(a);
   else if (seg === "faq") html = faqPage();
   else if (seg === "contact") html = contactPage();
   else html = home();
@@ -2928,6 +3033,7 @@ NA.route = function () {
   if (seg === "my") paintParentBox();
   if (seg === "help") loadHelp();
   if (seg === "exam") startExam(a);
+  if (seg === "book") loadBook(a);
 };
 
 async function loadBoard() {
