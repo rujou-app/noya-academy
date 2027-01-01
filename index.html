@@ -1782,7 +1782,9 @@ function pdfBlock(url, title) {
 
 function coursePage(id) {
   const c = S.courses.find(x => x.id === id);
-  if (!c) return `<div class="wrap sec"><div class="empty"><b>الكورس مش موجود</b><a class="btn ghost" href="#/courses">كل الكورسات</a></div></div>`;
+  if (!c) return S.courses.length
+    ? `<div class="wrap sec"><div class="empty"><b>الكورس مش موجود</b><a class="btn ghost" href="#/courses">كل الكورسات</a></div></div>`
+    : `<div class="wrap sec"><div class="empty"><b>بيتم تحميل الكورس…</b><p class="muted small">ثانية واحدة</p></div></div>`;
   const lessons = NA.lessons(c);
   const done = NA.doneIn(c.id);
   const pct = NA.pct(c);
@@ -2206,7 +2208,12 @@ async function loadTeacher(uid) {
 NA.init(() => {
   NA.route();
   NA.on("auth", () => { if (NA.state.ready) NA.route(); });
-  NA.on("courses", () => { if (location.hash === "" || location.hash === "#/") NA.route(); });
+  NA.on("courses", () => {
+    const h = (location.hash || "").replace(/^#\/?/, "").split("/");
+    if (location.hash === "" || location.hash === "#/") return NA.route();
+    if (h[0] === "course" && !S.courses.find(c => c.id === h[1])) NA.route();
+    if (h[0] === "lesson" && !S.courses.find(c => c.id === h[1])) NA.route();
+  });
 });
 window.addEventListener("hashchange", () => NA.route());
 
