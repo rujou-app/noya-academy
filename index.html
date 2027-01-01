@@ -1704,6 +1704,22 @@ function teacherPage(uid){
   </div>`;
 }
 
+
+/* ---------- ملفات PDF ---------- */
+const PDF_CSS = `<style>.pdfbox{margin:16px 0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--shadow-sm)}
+.pdfbox .pdfhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.pdfbox .pdfhead b{font-size:14px;color:#241a3d}
+.pdfbox .pdfhead .go{margin-inline-start:auto}
+.pdfbox iframe{width:100%;height:460px;border:0;display:block;background:#F7F5FB}
+@media(max-width:640px){.pdfbox iframe{display:none}.pdfbox .pdfhead{padding:16px}.pdfbox .pdfhead b{font-size:15px}}</style>`;
+function pdfBlock(url, title) {
+  if (!url) return "";
+  const u = NA.esc(url);
+  return `${PDF_CSS}<div class="pdfbox"><div class="pdfhead"><span>📄</span><b>${NA.esc(title || "ملف PDF")}</b>
+    <a class="btn ghost sm go" href="${u}" target="_blank" rel="noopener">افتح / نزّل</a></div>
+    <iframe src="${u}" loading="lazy" title="PDF"></iframe></div>`;
+}
+
 function coursePage(id) {
   const c = S.courses.find(x => x.id === id);
   if (!c) return `<div class="wrap sec"><div class="empty"><b>الكورس مش موجود</b><a class="btn ghost" href="#/courses">كل الكورسات</a></div></div>`;
@@ -1753,11 +1769,13 @@ function coursePage(id) {
 }
 
 function postCard(p) {
-  const tag = { video: "فيديو", link: "لينك", quiz: "سؤال", live: "بث مباشر", note: "ملاحظة" }[p.type] || "منشور";
+  const tag = { video: "فيديو", link: "لينك", quiz: "سؤال", live: "بث مباشر", note: "ملاحظة", pdf: "ملف PDF" }[p.type] || "منشور";
   let body = "";
   if (p.type === "video" && p.url) {
     const yt = p.url.match(/(?:youtu\.be\/|v=)([\w-]{11})/);
     body = yt ? `<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe>` : `<a class="btn ghost sm" href="${NA.esc(p.url)}" target="_blank" rel="noopener">افتح الفيديو</a>`;
+  } else if (p.type === "link" && p.url && /\.pdf(\?|#|$)/i.test(p.url)) {
+    body = pdfBlock(p.url, p.title || "ملف PDF");
   } else if (p.type === "link" && p.url) {
     body = `<a class="btn ghost sm" href="${NA.esc(p.url)}" target="_blank" rel="noopener">افتح اللينك</a>`;
   } else if (p.type === "live" && p.url) {
@@ -1795,6 +1813,7 @@ function lessonPage(cid, lid) {
     </div></div>
     <div class="wrap sec narrow">
       <article class="lesson">${body}</article>
+      ${l.pdf ? pdfBlock(l.pdf, l.pdfTitle || "ملف الدرس (PDF)") : ""}
       ${l.challenge ? challengeBox(c, l) : ""}
       <div class="hud" style="margin-top:22px">
         ${done ? `<span class="chip g">تم ✓</span>` : `<button class="btn gold" onclick="NA.markDone(NA.state.courses.find(c=>c.id==='${cid}'),'${l.id}')">خلّصت الدرس</button>`}
