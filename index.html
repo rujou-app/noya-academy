@@ -915,6 +915,27 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
 .fmini{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#3B3350;text-decoration:none;border:1px solid #EDE7F6;border-radius:12px;padding:9px 12px}
 .fmini span{color:#8A819B;font-size:11.5px;white-space:nowrap}
 @media(max-width:760px){.fgridc2{grid-template-columns:1fr}.fgridc{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.fbody h3{font-size:14px}}
+/* خريطة المنصة */
+.hubb{margin-bottom:16px}
+.hubb h2{font-size:24px;margin:0 0 6px}
+.hubg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.hubi{display:block;text-decoration:none;background:#fff;border:1px solid #EDE7F6;border-radius:14px;padding:14px 16px;transition:.2s}
+.hubi:hover{border-color:#CDBEEB;transform:translateY(-2px)}
+.hubi b{display:block;font-size:14.5px;color:#241C35;margin-bottom:4px}
+.hubi span{font-size:12px;color:#7C7488}
+/* اسأل وساعد */
+.hpask{background:#fff;border:1px solid #EDE7F6;border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.hpask input{width:100%;font-family:inherit;font-size:14px;padding:11px 13px;border:1px solid #E4DCF3;border-radius:12px;margin-top:10px;background:#FCFBFF;color:#241C35}
+.hprow{display:flex;gap:10px;margin-top:10px;align-items:center}
+.hprow input{flex:1}
+.hplist{display:grid;gap:12px}
+.hpcard{background:#fff;border:1px solid #EDE7F6;border-radius:16px;padding:16px 18px}
+.hpq{font-size:15px;color:#241C35;line-height:1.7;font-weight:600}
+.hpm{font-size:11.5px;color:#8A819B;margin-top:4px}
+.hpa{background:#FBF9FF;border:1px solid #EFE9FA;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;color:#3B3350}
+.hpa b{display:block;font-size:11.5px;color:#4E2D7F;margin-bottom:3px}
+.hpr{display:flex;gap:8px;margin-top:12px}
+.hpr input{flex:1;font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid #E4DCF3;border-radius:10px;background:#FCFBFF;color:#241C35}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1633,6 +1654,7 @@ function header() {
       <a href="#/paths">المسارات</a>
       <a href="#/review">مراجعة</a>
       <a href="#/free">كورسات مجانية</a>
+      <a href="#/help">مساعدة</a>
       <a href="#/weekly">تحدي الأسبوع</a>
       <a href="#/challenge">تحدي ٧ أيام</a>
       <a href="#/play">لعبة سريعة</a>
@@ -1781,6 +1803,7 @@ function home() {
     </div>
     ${NA.state.user ? `<section class="wrap sec" style="padding-bottom:0">${statCards()}</section>` : ""}
     ${continueStrip()}
+    ${hubSection()}
     <section class="wrap sec">
       <div class="sec-head"><h2>أقسام تختار منها</h2><p>من أول البرمجة لحد اللغات والفنون.</p></div>
       <div class="cats">${["البرمجة","اللغات","الرياضيات","العلوم","التصميم","الكتابة"].map(c => `<span class="chip p">${c}</span>`).join("")}</div>
@@ -1806,6 +1829,25 @@ function home() {
       <div class="sec-head"><h2>🏆 ترتيب الطلبة</h2><p>الترتيب لطلبة حقيقيين بس، بيتحدث مع كل نقطة.</p></div>
       <div id="board" class="board"><div class="muted small">بيحمّل…</div></div>
     </section>`;
+}
+
+
+function hubSection() {
+  const items = [
+    ["#/courses", "الكورسات", "كل كورسات المنصة"],
+    ["#/paths", "المسارات", "ترتيب مقترح للتعلم"],
+    ["#/free", "كورسات مجانية", "٢٠ كورس من يوتيوب"],
+    ["#/weekly", "تحدي الأسبوع", "هدف صغير يتجدد السبت"],
+    ["#/play", "لعبة سريعة", "٥ أسئلة ونقاط"],
+    ["#/review", "مراجعة", "دروس محتاجة تثبيت"],
+    ["#/help", "اسأل وساعد", "سؤال وجواب بين الطلبة"],
+    ["#/my", "حسابي", "تقدّمك وشهاداتك"],
+    ["teachers.html", "للمدرسين", "انشر كورسك"]
+  ];
+  return `<section class="sec"><div class="wrap">
+    <div class="hubb"><h2>كل حاجة في نويا</h2><p class="muted small">من مكان واحد توصل لكل حاجة اتبنت.</p></div>
+    <div class="hubg">${items.map(([h, t, d]) => `<a class="hubi" href="${h}"><b>${t}</b><span>${d}</span></a>`).join("")}</div>
+  </div></section>`;
 }
 
 function coursesPage() {
@@ -2405,6 +2447,98 @@ function freeCoursePage(id) {
 }
 
 
+
+/* ---------- ناس تساعد ناس ---------- */
+const HKEY = "noya_help_v1";
+function helpLocal() { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; } }
+function helpSave(list) { localStorage.setItem(HKEY, JSON.stringify(list)); }
+
+function helpPage() {
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>اسأل… وساعد</h1>
+    <p class="muted">سؤال من طالب، وإجابة من طالب. اللي يجاوب ياخد ١٠ نقاط، واسمه بيظهر جنب إجابته.</p></div></div>
+  <div class="wrap sec narrow">
+    <div class="hpask">
+      <b>عندك سؤال؟</b>
+      <input id="hq" placeholder="اكتب سؤالك في سطرين…" maxlength="220">
+      <div class="hprow">
+        <input id="hqc" placeholder="الكورس أو المادة (اختياري)" maxlength="40">
+        <button class="btn gold sm" onclick="NA.helpAsk()">انشر السؤال</button>
+      </div>
+      <p class="muted small" id="hmsg" style="margin:8px 0 0"></p>
+    </div>
+    <div id="hlist" class="hplist"><p class="muted small">بنحمّل الأسئلة…</p></div>
+    <div class="lock" style="text-align:right;margin-top:20px">
+      <b>إزاي بتشتغل؟</b>
+      <p class="muted small" style="margin:6px 0 0">أي طالب يسأل، وأي طالب يجاوب. الإجابة بتدي ١٠ نقاط لصاحبها. مفيش ترتيب ولا مسابقة — الهدف إن حد يساعد حد.</p>
+    </div>
+  </div>`;
+}
+
+async function loadHelp() {
+  const box = document.getElementById("hlist");
+  if (!box) return;
+  let rows = [];
+  try {
+    const { collection, getDocs, query, orderBy, qlimit } = NA._fs;
+    const snap = await getDocs(query(collection(NA.db, "questions"), orderBy("at", "desc"), qlimit(30)));
+    rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  } catch (e) { rows = helpLocal(); }
+  if (!rows.length) rows = helpLocal();
+  if (!rows.length) { box.innerHTML = `<div class="empty"><b>لسه مفيش أسئلة</b><p class="muted small" style="margin:8px 0 0">أول سؤال هنا هيفتح الباب لحد يجاوب.</p></div>`; return; }
+  box.innerHTML = rows.map((q, i) => `<div class="hpcard">
+    <div class="hpq">${NA.esc(q.text || "")}</div>
+    <div class="hpm">${q.course ? NA.esc(q.course) + " · " : ""}${NA.esc(q.name || "طالب")}</div>
+    ${(q.answers || []).map(a => `<div class="hpa"><b>${NA.esc(a.name || "طالب")}</b><span>${NA.esc(a.text || "")}</span></div>`).join("")}
+    <div class="hpr">
+      <input id="ha${i}" placeholder="اكتب إجابتك…" maxlength="240">
+      <button class="btn ghost sm" onclick="NA.helpAnswer(${i})">جاوب</button>
+    </div>
+  </div>`).join("");
+  window.__helpRows = rows;
+}
+
+NA.helpAsk = async function () {
+  const t = (document.getElementById("hq") || {}).value || "";
+  const c = (document.getElementById("hqc") || {}).value || "";
+  const msg = document.getElementById("hmsg");
+  if (t.trim().length < 8) { if (msg) msg.textContent = "اكتب سؤالك كامل شوية."; return; }
+  const me = (NA.state.me && NA.state.me.name) || (S.user && S.user.displayName) || "طالب";
+  const row = { text: t.trim(), course: c.trim(), name: me, at: new Date().toISOString(), answers: [] };
+  let ok = false;
+  try {
+    const { collection, addDoc } = NA._fs;
+    await addDoc(collection(NA.db, "questions"), row); ok = true;
+  } catch (e) { ok = false; }
+  if (!ok) { const l = helpLocal(); l.unshift(row); helpSave(l); }
+  if (msg) msg.textContent = ok ? "اتنشر — أي حد يقدر يجاوب دلوقتي." : "اتحفظ على جهازك (النشر على المنصة محتاج صلاحية).";
+  NA.helpAsk.done = true;
+  loadHelp();
+};
+
+NA.helpAnswer = async function (i) {
+  const rows = window.__helpRows || [];
+  const q = rows[i]; if (!q) return;
+  const inp = document.getElementById("ha" + i);
+  const val = (inp && inp.value || "").trim();
+  if (val.length < 3) return;
+  const me = (NA.state.me && NA.state.me.name) || (S.user && S.user.displayName) || "طالب";
+  const ans = { text: val, name: me, at: new Date().toISOString() };
+  let ok = false;
+  if (q.id) {
+    try {
+      const { doc, updateDoc } = NA._fs;
+      await updateDoc(doc(NA.db, "questions", q.id), { answers: (q.answers || []).concat([ans]) }); ok = true;
+    } catch (e) { ok = false; }
+  }
+  if (!ok) {
+    const l = helpLocal();
+    const k = l.findIndex(x => (x.text || "") === (q.text || "") && (x.at || "") === (q.at || ""));
+    if (k >= 0) { l[k].answers = (l[k].answers || []).concat([ans]); helpSave(l); }
+  }
+  if (S.user) NA.award(10, { reason: "إجابة على سؤال" });
+  loadHelp();
+};
+
 /* ---------- صفحة المراجعة ---------- */
 function reviewPage() {
   if (!S.user) return `<div class="wrap sec"><div class="lock"><b>سجّل دخول عشان نعرف إيه اللي محتاج مراجعة</b><button class="btn gold" onclick="NA.signIn()">دخول بحساب جوجل</button></div></div>`;
@@ -2525,6 +2659,7 @@ NA.route = function () {
   else if (seg === "verify") html = verifyPage(a);
   else if (seg === "report") html = reportPage(a);
   else if (seg === "play") html = playPage();
+  else if (seg === "help") html = helpPage();
   else if (seg === "faq") html = faqPage();
   else if (seg === "contact") html = contactPage();
   else html = home();
@@ -2535,6 +2670,7 @@ NA.route = function () {
   if (seg === "verify" && a) checkVerify(a);
   if (seg === "report" && a) loadReport(a);
   if (seg === "my") paintParentBox();
+  if (seg === "help") loadHelp();
 };
 
 async function loadBoard() {
