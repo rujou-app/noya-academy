@@ -941,6 +941,43 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
 .exres{background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:22px;text-align:center}
 .exscore{font-family:var(--f-head);font-size:38px;color:#4E2D7F;line-height:1}
 .exwrong{background:#FBF9FF;border:1px solid #EFE9FA;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#2B2340}
+/* رسومات وامتحان */
+.exhero{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:16px 18px;margin-bottom:18px}
+.exhero .art{flex:0 0 auto}
+.exfb{margin-top:12px;font-size:13px;padding:9px 12px;border-radius:12px}
+.exfb.ok{background:#EFF7F1;color:#2C6B4F}
+.exfb.no{background:#FFF4EF;color:#9A4B22}
+.exline{font-size:13.5px;color:#4A4458;margin-top:8px}
+.exres .art{display:block;margin:0 auto 10px}
+.exlink{display:inline-block;margin-top:6px;font-size:12px;color:#4E2D7F;text-decoration:none;border-bottom:1px solid #D9CDF0}
+/* شريط الفيديوهات في الرئيسية */
+.fstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.fsi{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #EDE7F6;border-radius:14px;overflow:hidden;transition:.2s}
+.fsi:hover{transform:translateY(-2px);box-shadow:0 18px 34px -28px rgba(40,20,70,.5)}
+.fsimg{position:relative;aspect-ratio:16/9;overflow:hidden;background:#EFEAF8}
+.fsimg img{width:100%;height:100%;object-fit:cover;display:block}
+.fsimg span{position:absolute;bottom:8px;inset-inline-start:10px;color:#fff;font-size:11.5px;background:rgba(20,12,40,.6);padding:3px 9px;border-radius:12px}
+.fsi b{display:block;font-size:13.5px;color:#241C35;padding:10px 12px 2px;line-height:1.5}
+.fsm{display:block;font-size:11.5px;color:#7C7488;padding:0 12px 12px}
+/* مشغل الفيديو: صورة + زر تشغيل (أضمن على الموبايل) */
+.fplay{position:relative;padding-top:0;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0E0B14}
+.fplay iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fplaybtn{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.fplaybtn img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.fplaygo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-family:inherit;font-size:15px;font-weight:600}
+.fplaygo svg{background:#FF6933;border-radius:50%;padding:10px;width:44px;height:44px;box-sizing:content-box}
+.fplayalt{position:absolute;bottom:8px;inset-inline-start:10px;font-size:11px;color:rgba(255,255,255,.85);text-decoration:none;background:rgba(10,6,20,.45);padding:4px 9px;border-radius:10px}
+@media(max-width:760px){
+  .fplay{border-radius:12px}
+  .fplaygo{font-size:13px}
+  .fplaygo svg{width:34px;height:34px;padding:8px}
+  .nav{display:none}
+  .fstrip{grid-template-columns:1fr 1fr;gap:10px}
+  .fsi b{font-size:12px}
+  .fbar button{font-size:12px;padding:7px 12px}
+  .exhero{flex-direction:column;text-align:center}
+  .exscore{font-size:30px}
+}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1809,6 +1846,7 @@ function home() {
     </div>
     ${NA.state.user ? `<section class="wrap sec" style="padding-bottom:0">${statCards()}</section>` : ""}
     ${continueStrip()}
+    ${freeStrip()}
     ${hubSection()}
     <section class="wrap sec">
       <div class="sec-head"><h2>أقسام تختار منها</h2><p>من أول البرمجة لحد اللغات والفنون.</p></div>
@@ -1837,6 +1875,18 @@ function home() {
     </section>`;
 }
 
+
+
+function freeStrip() {
+  const pick = FREE.slice(0, 4);
+  return `<section class="wrap sec">
+    <div class="sec-head"><h2>فيديوهات مجانية تبدأ بيها دلوقتي</h2><p>${NA.ar(FREE.length)} كورس من يوتيوب بتتفرج عليها جوه المنصة.</p></div>
+    <div class="fstrip">${pick.map(f => `<a class="fsi" href="#/free/${f.id}">
+      <div class="fsimg"><img src="https://images.unsplash.com/photo-${f.img}?auto=format&fit=crop&w=500&q=65" alt="${NA.esc(f.field)}" loading="lazy"><span>${NA.esc(f.field)}</span></div>
+      <b>${NA.esc(f.title)}</b><span class="fsm">${NA.ar(f.n)} درس · ${NA.esc(f.author)}</span></a>`).join("")}</div>
+    <div class="hud" style="margin-top:14px"><a class="btn ghost sm" href="#/free">كل الكورسات المجانية ←</a></div>
+  </section>`;
+}
 
 function hubSection() {
   const items = [
@@ -2433,8 +2483,13 @@ function freeCoursePage(id) {
     <h1>${NA.esc(f.title)}</h1>
     <p class="muted">إعداد ${NA.esc(f.author)} · ${NA.esc(f.field)} · ${NA.esc(f.level)} · ${NA.ar(f.n)} درس · مجاني</p></div></div>
   <div class="wrap sec">
-    <div class="fplay"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${NA.esc(f.list)}" title="${NA.esc(f.title)}"
-      allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen loading="lazy"></iframe></div>
+    <div class="fplay" id="fplay">
+      <button class="fplaybtn" onclick="NA.playFree('${NA.esc(f.list)}','${NA.esc(f.title).replace(/'/g, " ")}')">
+        <img src="https://images.unsplash.com/photo-${f.img}?auto=format&fit=crop&w=1200&q=70" alt="${NA.esc(f.field)}">
+        <span class="fplaygo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5L8 5.5z" fill="currentColor"/></svg> شغّل الفيديو</span>
+      </button>
+      <a class="fplayalt" href="https://www.youtube.com/playlist?list=${NA.esc(f.list)}" target="_blank" rel="noopener">المشغل مش بيفتح؟ افتح القائمة على يوتيوب</a>
+    </div>
     <div class="fgrid2">
       <div class="fpanel">
         <b>عن الكورس</b>
@@ -2455,6 +2510,44 @@ function freeCoursePage(id) {
 
 
 
+
+
+/* ---------- رسومات ---------- */
+function artStudy(size) {
+  const w = size || 120;
+  return `<svg class="art" width="${w}" height="${w}" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="#F6F1FE"/>
+    <path d="M38 92c0-13 10-22 22-22s22 9 22 22" fill="#4E2D7F"/>
+    <circle cx="60" cy="46" r="18" fill="#FFD9C7"/>
+    <path d="M42 44c0-11 8-19 18-19s18 8 18 19c-6-3-11-4-18-4s-12 1-18 4z" fill="#2B2340"/>
+    <rect x="40" y="76" width="40" height="7" rx="3.5" fill="#FF6933"/>
+    <circle cx="54" cy="47" r="2.2" fill="#2B2340"/><circle cx="66" cy="47" r="2.2" fill="#2B2340"/>
+    <path d="M56 54c2.6 2.4 5.4 2.4 8 0" stroke="#2B2340" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+function artTrophy(size) {
+  const w = size || 110;
+  return `<svg class="art" width="${w}" height="${w}" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="#FFF3EC"/>
+    <path d="M42 30h36v16c0 12-8 21-18 21s-18-9-18-21V30z" fill="#FF6933"/>
+    <path d="M42 34H32c0 12 5 18 13 19M78 34h10c0 12-5 18-13 19" stroke="#FF6933" stroke-width="4" stroke-linecap="round"/>
+    <rect x="54" y="67" width="12" height="14" fill="#4E2D7F"/>
+    <rect x="44" y="81" width="32" height="8" rx="4" fill="#4E2D7F"/>
+    <path d="M60 38l3 7 7 .6-5.4 4.6 1.6 7-6.2-3.7-6.2 3.7 1.6-7L50 45.6l7-.6 3-7z" fill="#fff"/>
+  </svg>`;
+}
+function artThink(size) {
+  const w = size || 100;
+  return `<svg class="art" width="${w}" height="${w}" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="#F1F6F2"/>
+    <path d="M40 88c0-11 9-19 20-19s20 8 20 19" fill="#2C6B4F"/>
+    <circle cx="60" cy="48" r="16" fill="#FFD9C7"/>
+    <path d="M44 46c0-9 7-16 16-16s16 7 16 16c-5-3-10-4-16-4s-11 1-16 4z" fill="#2B2340"/>
+    <circle cx="55" cy="49" r="2" fill="#2B2340"/><circle cx="65" cy="49" r="2" fill="#2B2340"/>
+    <path d="M56 56h8" stroke="#2B2340" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="92" cy="34" r="9" fill="#fff"/><path d="M89 34h6M92 31v6" stroke="#2C6B4F" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
 
 /* ---------- امتحانات ---------- */
 
@@ -2490,6 +2583,8 @@ function examsPage() {
   return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>امتحانات</h1>
     <p class="muted">امتحان قصير بالوقت من أسئلة دروس الكورس — نتيجة وتقرير أخطاء في الآخر.</p></div></div>
   <div class="wrap sec">
+    <div class="exhero">${artStudy(96)}<div><b>امتحان قصير، نتيجة واضحة</b>
+      <p class="muted small" style="margin:6px 0 0">الأسئلة بتتغير والخيارات بتتخلط كل مرة. اللي تغلط فيه بنوديك للفيديو اللي يشرحه.</p></div></div>
     <a class="ccard" href="#/exam/gen" style="margin-bottom:18px"><div class="cbody"><div class="cmeta">١٢ سؤال · امتحان عام</div><h3>امتحان سريع — أساسيات الويب وأكسل والمذاكرة</h3><p>من غير ما تحتاج كورس. ٤٥ ثانية للسؤال، ونتيجة وتقرير أخطاء في الآخر.</p><div class="cfoot"><span class="chip">مجاني</span><span class="go">ابدأ ←</span></div></div></a>
     ${list.length ? `<div class="cgrid">${list.map(c => {
       const n = examQs(c.id).length;
@@ -2498,7 +2593,8 @@ function examsPage() {
         <div class="cfoot"><span class="chip">٤٥ ثانية للسؤال</span><span class="go">ابدأ ←</span></div></div></a>`;
     }).join("")}</div>` : `<div class="empty"><b>لسه مفيش أسئلة كفاية</b><p class="muted small" style="margin:8px 0 0">الامتحان بتبني أسئلته من أسئلة الدروس — أول ما تنزل دروس فيها أسئلة، الامتحان يظهر هنا.</p></div>`}
     <div class="lock" style="text-align:right;margin-top:18px"><b>إزاي بيشتغل؟</b>
-      <p class="muted small" style="margin:6px 0 0">الامتحان بياخد أسئلة الدروس الاختيارية ويحطها في ترتيب مختلف كل مرة، ومع كل سؤال عدّاد ٤٥ ثانية. في الآخر بتشوف درجتك والأسئلة اللي غلطت فيها بالإجابة الصح.</p></div>
+      <p class="muted small" style="margin:6px 0 0">الامتحان بياخد أسئلة الدروس الاختيارية ويحطها في ترتيب مختلف كل مرة، ومع كل سؤال عدّاد ٤٥ ثانية. في الآخر بتشوف درجتك والأسئلة اللي غلطت فيها بالإجابة الصح.</p>
+      <div class="hud" style="margin-top:12px"><a class="btn ghost sm" href="#/free">فيديوهات الكورسات المجانية</a></div></div>
   </div>`;
 }
 
@@ -2518,7 +2614,11 @@ function startExam(cid) {
   if (!box) return;
   const all = examQs(cid).slice();
   for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-  const qs = all.slice(0, 10);
+  const qs = all.slice(0, 10).map(q => {
+    const pairs = q.options.map((o, k) => ({ o, k }));
+    for (let i = pairs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pairs[i], pairs[j]] = [pairs[j], pairs[i]]; }
+    return { q: q.q, lesson: q.lesson, options: pairs.map(x => x.o), answer: pairs.findIndex(x => x.k === q.answer) };
+  });
   NA.examState = { cid, qs, i: 0, ans: [], left: 45, timer: null, done: false };
   renderExamQ();
 }
@@ -2556,7 +2656,12 @@ NA.examPick = function (k) {
     if (idx === q.answer) b.classList.add("ok");
     if (idx === k && k !== q.answer) b.classList.add("no");
   });
-  setTimeout(() => { st.i++; st.left = 45; renderExamQ(); }, 900);
+  const fb = document.createElement("div");
+  fb.className = "exfb " + (k === q.answer ? "ok" : "no");
+  fb.textContent = k === q.answer ? "تمام — كده صح." : (k < 0 ? "الوقت خلص على السؤال ده." : "مش صح، بس ده اللي هيثبّت المعلومة.");
+  const qb = document.getElementById("exq");
+  if (qb) qb.appendChild(fb);
+  setTimeout(() => { st.i++; st.left = 45; renderExamQ(); }, 1100);
 };
 
 function finishExam() {
@@ -2568,8 +2673,12 @@ function finishExam() {
   const wrong = st.ans.filter(a => a.picked !== a.answer);
   const box = document.getElementById("exbox");
   if (!box) return;
+  const art = pct >= 80 ? artTrophy(120) : pct >= 50 ? artStudy(120) : artThink(120);
+  const line = pct >= 80 ? "شغل ثابت. كمّل كده وانت في السليم." : pct >= 50 ? "نص ونص — والأخطاء اللي تحت هي خطة المذاكرة الجاية." : "مش مشكلة. ابدأ من درس واحد تحت وهتلاقي الفرق.";
   box.innerHTML = `<div class="exres">
+      ${art}
       <div class="exscore">${NA.ar(right)} / ${NA.ar(st.ans.length)}</div>
+      <div class="exline">${line}</div>
       <div class="xpbar" style="margin:12px 0 8px"><i style="width:${pct}%"></i></div>
       <p class="muted small">${pct >= 80 ? "مستواك ثابت — كمّل على كده." : pct >= 50 ? "نص ونص. بص على الأخطاء تحت وارجع للدروس." : "محتاج مراجعة. الأخطاء تحت بتقولك ترجع لإيه بالظبط."}</p>
     </div>
@@ -2578,7 +2687,8 @@ function finishExam() {
       ${wrong.map(w => `<div class="exwrong"><b>${NA.esc(w.q)}</b>
         <div class="muted small" style="margin-top:6px">إجابتك: ${w.picked >= 0 ? NA.esc(w.options[w.picked]) : "مفيش (الوقت خلص)"}</div>
         <div class="small" style="margin-top:2px;color:#2C6B4F">الصح: ${NA.esc(w.options[w.answer])}</div>
-        ${w.lesson ? `<div class="muted small" style="margin-top:4px">ارجع لدرس: ${NA.esc(w.lesson)}</div>` : ""}</div>`).join("")}
+        ${w.lesson ? `<div class="muted small" style="margin-top:4px">ارجع لدرس: ${NA.esc(w.lesson)}</div>` : ""}
+        <a class="exlink" href="#/free">شوف فيديو يشرحها في الكورسات المجانية ←</a></div>`).join("")}
       </div></div>` : `<div class="lock" style="text-align:right;margin-top:16px"><b>مفيش أخطاء</b><p class="muted small">كل الأسئلة صح.</p></div>`}
     <div class="hud" style="margin-top:18px"><a class="btn gold" href="#/exam/${st.cid}">امتحان تاني</a><a class="btn ghost" href="${st.cid === "gen" ? "#/exams" : "#/course/" + st.cid}">${st.cid === "gen" ? "رجوع للامتحانات" : "ارجع للكورس"}</a></div>`;
   if (S.user && pct >= 80) NA.award(15, { examPerfect: true });
@@ -2675,6 +2785,14 @@ NA.helpAnswer = async function (i) {
   loadHelp();
 };
 
+
+NA.playFree = function (list, title) {
+  const box = document.getElementById("fplay");
+  if (!box) return;
+  box.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${list}&rel=0&playsinline=1&modestbranding=1"
+      title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+      allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="origin" loading="lazy"></iframe>`;
+};
 /* ---------- صفحة المراجعة ---------- */
 function reviewPage() {
   if (!S.user) return `<div class="wrap sec"><div class="lock"><b>سجّل دخول عشان نعرف إيه اللي محتاج مراجعة</b><button class="btn gold" onclick="NA.signIn()">دخول بحساب جوجل</button></div></div>`;
