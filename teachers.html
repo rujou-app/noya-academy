@@ -741,7 +741,7 @@ body{background:#fff;color:var(--text)}
 .top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:18px;min-height:66px}
 .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-size:20px;font-weight:600}
+.brand-mark{display:none}
 .brand-txt{display:flex;flex-direction:column;line-height:1.2}
 .brand-txt b{font-family:var(--f-head);font-size:15.5px;color:var(--purple)}
 .brand-txt i{font-style:normal;font-size:9px;letter-spacing:.18em;color:var(--orange)}
@@ -821,7 +821,7 @@ main{display:block}
 footer{background:var(--purple);color:#fff;margin-top:40px;padding:40px 0 20px}
 footer .brand-txt b{color:#fff}
 footer .brand-txt i{color:var(--gold-2)}
-footer .brand-mark{background:rgba(255,255,255,.16)}
+footer .brand-mark{display:none}
 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
 .fgrid h5{font-size:14px;color:#fff;margin:0 0 10px;font-family:var(--f-head)}
 .fgrid a{display:block;color:#D9CFF0;font-size:13.5px;padding:3px 0}
@@ -1391,7 +1391,6 @@ NA.applyTeacher = async function (obj) {
 
 /* ---------- الهيدر والفوتر ---------- */
 NA.logo = (light) => `<a class="brand" href="./">
-  <span class="brand-mark">N</span>
   <span class="brand-txt"><b>نويا أكاديمي</b><i>NOYA ACADEMY</i></span></a>`;
 
 NA.avatar = function () {

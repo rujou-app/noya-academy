@@ -996,6 +996,18 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
   .hero{padding:38px 0 26px}
   .hero .lead{font-size:15px;line-height:1.85}
 }
+/* ابدأ من هنا + كمّل من حيث وقفت */
+.startlist{display:grid;gap:14px}
+.startrow{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #EDE7F6;border-radius:16px;padding:16px 18px}
+.startnum{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#F3EDFF;color:#4E2D7F;display:grid;place-items:center;font-family:var(--f-head);font-size:15px}
+.starttxt b{font-size:15.5px;color:#241C35}
+.startart{text-align:center;margin-top:24px}
+.cont{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #EDE7F6;border-radius:18px;padding:18px 22px}
+.cont-k{display:inline-block;font-size:11.5px;color:#8A819B;margin-bottom:6px}
+.cont-txt b{display:block;font-size:16px;color:#241C35;line-height:1.6}
+.cont .art{flex:0 0 auto}
+.ccov-art{display:grid;place-items:center;width:100%;height:100%}
+@media(max-width:760px){.cont{flex-direction:column-reverse;text-align:center}.cont .art{width:72px;height:72px}}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1766,7 +1778,7 @@ function courseCard(c) {
   const pct = NA.pct(c);
   const levels = c.kind === "levels";
   return `<a class="ccard" href="#/course/${c.id}">
-    <div class="ccover ${levels ? "joy" : ""}">${levels ? "🎮" : (c.cover || "📘")}</div>
+    <div class="ccover ${levels ? "joy" : ""}">${c.cover ? NA.esc(c.cover) : `<span class="ccov-art">${levels ? artStudy(64) : artTrophy(64)}</span>`}</div>
     <div class="cbody">
       <div class="cmeta">${NA.esc(c.subject || "كورس")} · ${NA.ar(NA.lessonCount(c))} درس</div>
       <h3>${NA.esc(c.title)}</h3>
@@ -1831,12 +1843,12 @@ function home() {
   return `<div class="hero"><div class="wrap hero-in">
       <div class="hero-txt">
         <span class="kicker">تعلّم باللعب · نقاط وشارات</span>
-        <h1>اتعلّم حاجة جديدة<br><em>وأنت مستمتع</em> 🎮</h1>
+        <h1>اتعلّم حاجة جديدة<br><em>وأنت مستمتع</em></h1>
         <p class="lead">كورسات عربية قصيرة وواضحة، تحدي كل يوم، ونقاط بتخليك تكمل. ابدأ من أول مستوى وانتقل للي بعده.</p>
         <div class="hud">
           <a class="btn gold" href="#/courses">شوف الكورسات</a>
           <a class="btn ghost" href="#/challenge">تحدي ٧ أيام</a>
-          <a class="btn ghost" href="#/play">لعبة سريعة 🎲</a>
+          <a class="btn ghost" href="#/play">لعبة سريعة</a>
         </div>
       </div>
       ${heroArt()}
@@ -1850,6 +1862,7 @@ function home() {
     </div>
     ${NA.state.user ? `<section class="wrap sec" style="padding-bottom:0">${statCards()}</section>` : ""}
     ${continueStrip()}
+    ${continueCard()}
     ${freeStrip()}
     ${hubSection()}
     <section class="wrap sec">
@@ -1870,7 +1883,7 @@ function home() {
     </section>
     <section class="wrap sec">
       <div class="sec-head"><h2>مسارات التعلّم</h2><p>كورسات ورا بعض بترتيب، عشان توصل لهدف كامل.</p></div>
-      ${S.paths.length ? `<div class="cgrid">${S.paths.map(p => `<a class="ccard" href="#/path/${p.id}"><div class="ccover">🧭</div><div class="cbody"><div class="cmeta">مسار · ${NA.ar((p.courses || []).length)} كورس</div><h3>${NA.esc(p.title)}</h3><p>${NA.esc(p.desc || "")}</p></div></a>`).join("")}</div>` :
+      ${S.paths.length ? `<div class="cgrid">${S.paths.map(p => `<a class="ccard" href="#/path/${p.id}"><div class="ccover"><span class="ccov-art">${artStudy(64)}</span></div><div class="cbody"><div class="cmeta">مسار · ${NA.ar((p.courses || []).length)} كورس</div><h3>${NA.esc(p.title)}</h3><p>${NA.esc(p.desc || "")}</p></div></a>`).join("")}</div>` :
       `<div class="empty"><b>لسه مفيش مسارات</b><p class="muted small">المسارات بتتضاف من إدارة المنصة، وأول ما تنزل هتلاقيها هنا.</p></div>`}
     </section>
     <section class="wrap sec">
@@ -1880,6 +1893,25 @@ function home() {
 }
 
 
+
+
+function continueCard() {
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem("noya_last_lesson") || "null"); } catch (e) { last = null; }
+  if (!last || !last.cid || !last.lid) {
+    return `<section class="wrap sec" style="padding-bottom:0"><div class="cont">
+      <div class="cont-txt"><b>أول مرة هنا؟</b><p class="muted small" style="margin:6px 0 12px">٣ خطوات بس وتفهم المنصة كلها.</p>
+      <a class="btn gold sm" href="#/start">ابدأ من هنا</a></div>${artStudy(88)}</div></section>`;
+  }
+  const c = S.courses.find(x => x.id === last.cid);
+  const title = (c && c.title) || last.ctitle || "الكورس";
+  return `<section class="wrap sec" style="padding-bottom:0"><div class="cont">
+    <div class="cont-txt"><span class="cont-k">كمّل من حيث وقفت</span>
+      <b>${NA.esc(last.ltitle || "الدرس الأخير")}</b>
+      <p class="muted small" style="margin:6px 0 12px">${NA.esc(title)}</p>
+      <a class="btn gold sm" href="#/lesson/${NA.esc(last.cid)}/${NA.esc(last.lid)}">كمّل الدرس</a></div>
+    ${artStudy(88)}</div></section>`;
+}
 
 function freeStrip() {
   const pick = FREE.slice(0, 4);
@@ -2196,7 +2228,7 @@ NA.runChallenge = function (boxId, expect, cid, lid) {
 
 function pathsPage() {
   return `<div class="page-head"><div class="wrap"><h1>مسارات التعلّم</h1><p class="muted">كورسات مرتبة توصل بيك لهدف</p></div></div>
-  <div class="wrap sec">${S.paths.length ? `<div class="cgrid">${S.paths.map(p => `<a class="ccard" href="#/path/${p.id}"><div class="ccover">🧭</div><div class="cbody"><div class="cmeta">${NA.ar((p.courses || []).length)} كورس</div><h3>${NA.esc(p.title)}</h3><p>${NA.esc(p.desc || "")}</p></div></a>`).join("")}</div>` : `<div class="empty"><b>لسه مفيش مسارات</b><p class="muted small">هتظهر هنا أول ما تنزل.</p></div>`}</div>`;
+  <div class="wrap sec">${S.paths.length ? `<div class="cgrid">${S.paths.map(p => `<a class="ccard" href="#/path/${p.id}"><div class="ccover"><span class="ccov-art">${artStudy(64)}</span></div><div class="cbody"><div class="cmeta">${NA.ar((p.courses || []).length)} كورس</div><h3>${NA.esc(p.title)}</h3><p>${NA.esc(p.desc || "")}</p></div></a>`).join("")}</div>` : `<div class="empty"><b>لسه مفيش مسارات</b><p class="muted small">هتظهر هنا أول ما تنزل.</p></div>`}</div>`;
 }
 
 function pathPage(id) {
@@ -2700,6 +2732,39 @@ function finishExam() {
 }
 
 
+
+
+function rememberLesson(cid, lid) {
+  const c = S.courses.find(x => x.id === cid);
+  const l = c ? NA.lessons(c).find(x => x.id === lid) : null;
+  try {
+    localStorage.setItem("noya_last_lesson", JSON.stringify({
+      cid, lid, ctitle: c ? c.title : "", ltitle: l ? l.title : ""
+    }));
+  } catch (e) {}
+}
+
+/* ---------- ابدأ من هنا ---------- */
+function startPage() {
+  const steps = [
+    ["اختار كورس", "من الكورسات المنشورة أو من الفيديوهات المجانية — الأول مجاني دائمًا للتجربة.", "#/courses", "ابدأ بالكورسات"],
+    ["اتعلم وطبّق", "كل درس قصير، ومعاه سؤال. النقاط بتزيد وبتفتكر تقدمك في حسابك.", "#/free", "فيديوهات مجانية"],
+    ["اطلع شهادة", "لما تخلّص الكورس بيطلعلك شهادة بكود تحقق، وولي أمرك يقدر يشوف تقرير.", "#/exams", "جرّب امتحان"]
+  ];
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>ابدأ من هنا</h1>
+    <p class="muted">٣ خطوات بس، وتبقى ماشي في المنصة.</p></div></div>
+  <div class="wrap sec narrow">
+    <div class="startlist">
+      ${steps.map(([t, d, h, cta], i) => `<div class="startrow">
+        <div class="startnum">${NA.ar(i + 1)}</div>
+        <div class="starttxt"><b>${t}</b><p class="muted small" style="margin:6px 0 10px">${d}</p>
+          <a class="btn ghost sm" href="${h}">${cta}</a></div>
+      </div>`).join("")}
+    </div>
+    <div class="startart">${artTrophy(110)}<p class="muted small" style="margin-top:10px">مفيش حاجة مستعجلة — ابدأ بخطوة واحدة.</p></div>
+  </div>`;
+}
+
 /* ---------- شروط الاستخدام والخصوصية ---------- */
 function legalShell(title, body) {
   return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>${title}</h1>
@@ -3003,7 +3068,7 @@ NA.route = function () {
   else if (seg === "courses") html = coursesPage();
   else if (seg === "course") html = coursePage(a);
   else if (seg === "t") { html = teacherPage(a); loadTeacher(a); }
-  else if (seg === "lesson") html = lessonPage(a, b);
+  else if (seg === "lesson") { html = lessonPage(a, b); rememberLesson(a, b); }
   else if (seg === "paths") html = pathsPage();
   else if (seg === "path") html = pathPage(a);
   else if (seg === "challenge") html = challengePage();
@@ -3018,6 +3083,7 @@ NA.route = function () {
   else if (seg === "help") html = helpPage();
   else if (seg === "exams") html = examsPage();
   else if (seg === "exam") html = examPage(a);
+  else if (seg === "start") html = startPage();
   else if (seg === "terms") html = termsPage();
   else if (seg === "privacy") html = privacyPage();
   else if (seg === "book") html = bookPage(a);
