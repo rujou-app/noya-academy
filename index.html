@@ -1296,6 +1296,41 @@ NA.codeAllDone = function () {
 };
 
 /* ---------- رسائل ونماذج ---------- */
+
+/* ---------- تقرير ولي الأمر (لينك read-only بتوكن) ---------- */
+NA.newToken = () => (Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6));
+NA.buildReport = function () {
+  const u = NA.state.user;
+  const name = (NA.state.me && NA.state.me.name) || "";
+  const courses = NA.state.courses.filter(c => c.status !== "draft").map(c => {
+    const p = NA.cprogress(c.id);
+    const total = NA.lessons(c).length;
+    const done = (p.done || []).length;
+    return { id: c.id, title: c.title || "", total, done, pct: total ? Math.round(done * 100 / total) : 0 };
+  }).filter(c => c.done > 0);
+  return { uid: u ? u.uid : null, name, at: new Date().toISOString(),
+    points: (NA.state.points && NA.state.points.total) || 0,
+    streak: NA.myStreak(), courses };
+};
+NA.saveReport = async function (token) {
+  try {
+    await setDoc(doc(db, "reports", token), Object.assign(NA.buildReport(), { revoked: false }), { merge: true });
+    if (NA.state.user) await setDoc(doc(db, "users", NA.state.user.uid), { parentToken: token }, { merge: true });
+    return true;
+  } catch (e) { console.warn("report", e.message); return false; }
+};
+NA.loadReport = async function (token) {
+  try { const d = await getDoc(doc(db, "reports", token)); return d.exists() ? d.data() : null; }
+  catch (e) { return null; }
+};
+NA.revokeReport = async function (token) {
+  try {
+    await setDoc(doc(db, "reports", token), { revoked: true, at: new Date().toISOString() }, { merge: true });
+    if (NA.state.user) await setDoc(doc(db, "users", NA.state.user.uid), { parentToken: null }, { merge: true });
+    return true;
+  } catch (e) { return false; }
+};
+
 NA.sendMessage = async function (obj) {
   try { await addDoc(collection(db, "messages"), Object.assign({}, obj, { at: new Date().toISOString() })); return true; }
   catch (e) { return false; }
@@ -2022,6 +2057,13 @@ function myPage() {
     <div class="hud" style="margin-top:12px"><button class="btn ghost sm" onclick="NA.enablePush()">فعّل الإشعارات</button></div>
     <h2 style="font-size:20px;margin:26px 0 12px">شاراتي</h2>
     <div class="badges">${NA.BADGES.map(b => `<div class="badge ${badges.includes(b.id) ? "on" : ""}"><span class="em">${b.emoji}</span><b>${b.name}</b><span>${b.hint}</span></div>`).join("")}</div>
+
+    <h2 style="font-size:20px;margin:26px 0 12px">تقرير لولي الأمر</h2>
+    <div class="lock" style="text-align:right" id="parentBox">
+      <b>شارك تقريرك مع ولي أمرك</b>
+      <p class="muted small" style="margin:6px 0 12px">لينك بيعرض تقدّمك في الكورسات بس — من غير أي وصول لحسابك، وتقدر تقفله في أي وقت.</p>
+      <div id="parentLinkBox"></div>
+    </div>
     <h2 style="font-size:20px;margin:26px 0 12px">كورساتي</h2>
     ${my.length ? `<div class="cgrid">${my.map(courseCard).join("")}</div>` : `<div class="empty"><b>لسه مشترك في كورس</b><a class="btn gold" href="#/courses">شوف الكورسات</a></div>`}
     <div class="hud" style="margin-top:22px"><button class="btn ghost sm" onclick="NA.signOut()">خروج من الحساب</button></div>
@@ -2164,6 +2206,58 @@ NA.playAnswer = function (i) {
   setTimeout(() => { st.i++; st.answered = false; NA.route(); }, 1100);
 };
 
+
+/* ---------- تقرير ولي الأمر ---------- */
+function paintParentBox() {
+  const box = document.getElementById("parentLinkBox");
+  if (!box) return;
+  const t = S.me && S.me.parentToken;
+  if (t) {
+    const link = location.origin + location.pathname + "#/report/" + t;
+    box.innerHTML = `<div class="vcode" dir="ltr" style="word-break:break-all;margin-bottom:8px">${NA.esc(link)}</div>
+      <div class="hud"><button class="btn ghost sm" onclick="navigator.clipboard.writeText('${link}');NA.toast('اتنسخ')">انسخ اللينك</button>
+      <button class="btn ghost sm" onclick="NA.revokeReport('${t}').then(ok=>{NA.toast(ok?'اتقفل اللينك':'مش قادر، جرّب تاني');NA.route();})">اقفل اللينك</button></div>`;
+  } else {
+    box.innerHTML = `<button class="btn gold" onclick="NA.shareReport()">اعمل لينك التقرير</button>`;
+  }
+}
+NA.shareReport = async function () {
+  const t = NA.newToken();
+  const ok = await NA.saveReport(t);
+  NA.toast(ok ? "اتعمل لينك التقرير" : "مش قادر أعمل اللينك، جرّب تاني");
+  if (ok) { if (NA.state.me) NA.state.me.parentToken = t; paintParentBox(); }
+};
+
+function reportPage(token) {
+  return `<div class="page-head"><div class="wrap"><span class="crumb"><a href="./">الرئيسية</a> /</span><h1>تقرير تقدّم</h1><p class="muted">ملخص تقدّم الطالب — من غير أي بيانات دخول</p></div></div>
+  <div class="wrap sec narrow"><div id="repbox"><div class="muted small">بيتحمّل…</div></div></div>`;
+}
+
+async function loadReport(token) {
+  const el = document.getElementById("repbox");
+  if (!el) return;
+  const r = await NA.loadReport(token);
+  if (!r || r.revoked) {
+    el.innerHTML = `<div class="lock"><b style="color:#B42318">التقرير ده مقفول أو مش موجود</b><p class="muted small">الطالب يقدر يقفل اللينك في أي وقت من حسابه.</p></div>`;
+    return;
+  }
+  const totalDone = r.courses.reduce((n, c) => n + c.done, 0);
+  el.innerHTML = `<div class="lock" style="text-align:right">
+    <div class="vrow"><span>الطالب</span><b>${NA.esc(r.name || "")}</b></div>
+    <div class="vrow"><span>آخر تحديث</span><b>${NA.fmtDate(r.at)}</b></div>
+    <div class="vrow"><span>دروس خلّصها</span><b>${NA.ar(totalDone)}</b></div>
+    <div class="vrow"><span>نقاطه</span><b>${NA.ar(r.points || 0)}</b></div>
+    <div class="vrow"><span>أيام متتابعة</span><b>${NA.ar(r.streak || 0)}</b></div>
+  </div>
+  <h2 style="font-size:19px;margin:22px 0 10px">الكورسات</h2>
+  ${(r.courses || []).length ? r.courses.map(c => `<div class="lock" style="text-align:right;margin-bottom:10px">
+      <b>${NA.esc(c.title)}</b>
+      <div class="muted small">${NA.ar(c.done)} من ${NA.ar(c.total)} درس</div>
+      <div class="xpbar" style="margin-top:8px"><i style="width:${c.pct}%"></i></div>
+    </div>`).join("") : `<div class="empty"><b>لسه مفيش تقدّم مسجل</b></div>`}
+  <p class="muted small" style="margin-top:16px">التقرير ده بيوري التقدّم بس، ومش بيدي وصول لحساب الطالب أو بياناته.</p>`;
+}
+
 /* ---------- الراوتر ---------- */
 NA.route = function () {
   const h = (location.hash || "").replace(/^#\/?/, "");
@@ -2180,6 +2274,7 @@ NA.route = function () {
   else if (seg === "my") html = myPage();
   else if (seg === "cert") html = certPage(a);
   else if (seg === "verify") html = verifyPage(a);
+  else if (seg === "report") html = reportPage(a);
   else if (seg === "play") html = playPage();
   else if (seg === "faq") html = faqPage();
   else if (seg === "contact") html = contactPage();
@@ -2189,6 +2284,8 @@ NA.route = function () {
   window.scrollTo(0, 0);
   if (!seg || seg === "") loadBoard();
   if (seg === "verify" && a) checkVerify(a);
+  if (seg === "report" && a) loadReport(a);
+  if (seg === "my") paintParentBox();
 };
 
 async function loadBoard() {
