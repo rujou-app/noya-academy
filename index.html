@@ -904,6 +904,20 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
 .flist{margin:10px 0 0;padding-inline-start:18px;font-size:13px;line-height:2;color:#4A4458}
 .flist li{margin-bottom:2px}
 @media(max-width:760px){.fgrid2{grid-template-columns:1fr}.fcover .fc-word{font-size:28px}}
+/* fix: ألوان كروت الكورسات المجانية */
+.fcard,.fcard *{color:#2B2340}
+.fbody{background:#fff;padding:14px 16px 16px}
+.fbody h3{color:#241C35!important}
+.fbody .fauthor{color:#7C7488!important}
+.fbody .flink{color:#4E2D7F!important}
+.fcover,.fcover *{color:#fff}
+.fcover .fc-mark{color:rgba(255,255,255,.72)!important}
+.fcover .fc-word{color:rgba(255,255,255,.92)!important}
+.fcover .fc-foot{color:rgba(255,255,255,.78)!important}
+
+/* بدون علامة — الاسم بالخط بس */
+.brand-mark{display:none!important}
+.brand .mark{display:none!important}
 
 /* ===== إضافات منصة الطلاب: نقاط، شارات، مستويات، ألعاب ===== */
 :root{--joy:#FFC93C;--mint:#21C7A8;--pink:#FF6FA5;--sky:#5AB2FF;--grape:#7C5CD6}
@@ -1423,7 +1437,6 @@ NA.applyTeacher = async function (obj) {
 
 /* ---------- الهيدر والفوتر ---------- */
 NA.logo = (light) => `<a class="brand" href="./">
-  <span class="brand-mark">N</span>
   <span class="brand-txt"><b>نويا أكاديمي</b><i>NOYA ACADEMY</i></span></a>`;
 
 NA.avatar = function () {
