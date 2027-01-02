@@ -275,10 +275,10 @@
       return "في قسم «امتحانات» تقدر تعمل امتحان سريع بالوقت وتشوف نتيجتك وغلطاتك.";
     }
     if (has("تواصل","رقم","واتس","اتصل","مساعده","مساعدة","دعم")) {
-      return "تقدر تكلمنا على " + PHONE + ". لو سؤالك مش عن الكورسات، اكتب اسمك ورقمك وأنا أوصلهم لهيام وهي ترجعلك.";
+      return "تقدر تكلمنا على " + PHONE + ". لو سؤالك مش عن الكورسات، اكتب اسمك ورقمك وأنا أوصّلها لفريق نويا وهنرجعلك.";
     }
     if (has("مين","نويا","مين انت","انت مين")) {
-      return "نويا أكاديمي منصة كورسات عربية، أسستها هيام أيمن الطوخي. الكورسات كلها بتراجع قبل النشر.";
+      return "نويا أكاديمي منصة كورسات عربية. الكورسات كلها بتراجع قبل النشر، وأي حاجة مش موجودة بتتضاف لما تخلص.";
     }
     if (c) return "«" + c.title + "»: " + price(c) + " · " + NA.ar(NA.lessonCount(c)) + " درس. " + (c.tagline || "") + " تحب تحجز ولا تشوف الدروس الأول؟";
     return null; /* مش عارف */
@@ -312,7 +312,7 @@
     function leadForm(){
       var f = el("div", "lead");
       f.innerHTML = '<input id="nxName" placeholder="اسمك"><input id="nxContact" placeholder="رقمك أو إيميلك" dir="ltr">' +
-        '<button type="button" id="nxSend">ابعتلهيام</button>';
+        '<button type="button" id="nxSend">ابعتلفريق نويا</button>';
       msgs.appendChild(f); msgs.scrollTop = msgs.scrollHeight;
       f.querySelector("#nxSend").onclick = function(){
         var n = f.querySelector("#nxName").value.trim(), c = f.querySelector("#nxContact").value.trim();
@@ -324,7 +324,7 @@
           else localLead(payload);
         } catch(e) { localLead(payload); }
         f.remove();
-        push("تمام " + n + "، وصلني. هيام هترجعلك على " + c + " في أقرب وقت.", "bot");
+        push("تمام " + n + "، وصلني. فريق نويا هيرجعلك على " + c + " في أقرب وقت.", "bot");
       };
     }
     function localLead(p) {
@@ -335,7 +335,7 @@
       push(q, "me");
       var a = answer(q);
       if (a) { push(a, "bot"); return; }
-      push("السؤال ده مش عندي إجابة مؤكدة له من بيانات المنصة، ومش هخترع لك معلومة. لو تحب، سيبلي اسمك ورقمك وأنا أوصلهم لهيام وهي ترجعلك.", "bot");
+      push("السؤال ده مش عندي إجابة مؤكدة له من بيانات المنصة، ومش هخترع لك معلومة. لو تحب، سيبلي اسمك ورقمك وأنا أوصّلها لفريق نويا وهنرد عليك.", "bot");
       leadForm();
     }
 
