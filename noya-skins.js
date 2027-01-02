@@ -235,11 +235,13 @@
     return score > 0 ? best : null;
   }
 
+  function cats(){return (window.CATS||[]);}function findCat(q){var best=null;cats().forEach(function(c){var n=(c.name||"").replace(/[أإآ]/g,"ا");if(n&&q.indexOf(n)!==-1&&(!best||n.length>best.name.length)){best=c;}});return best;}
   /* الردود: كلها من بيانات الموقع الحقيقية، ومفيش أي اختراع */
   function answer(q){
     var s = q.replace(/[أإآ]/g,"ا").toLowerCase();
     var has = function(){ for (var i=0;i<arguments.length;i++) if (s.indexOf(arguments[i]) !== -1) return true; return false; };
     var c = findCourse(s);
+    var cat=findCat(s);if(cat){var f=cat.free||[];return "قسم «"+cat.name+"» موجود على المنصة: "+(cat.desc||"")+". فيه "+NA.ar(f.length)+" كورس مجاني من يوتيوب"+(f.length?"، زي: "+f.slice(0,2).join(" و "):"")+". <a href=\"#/cat/"+cat.id+"\">افتح صفحة القسم</a>.";}if(has("اقسام")){return "الأقسام على المنصة: "+cats().map(function(c){return c.name;}).join("، ")+". قولي اسم القسم وأنا أقولك اللي فيه.";}
 
     if (has("سعر","بكام","تمن","فلوس","ادفع","دفع","كاش")) {
       if (c) return "«" + c.title + "» سعره " + price(c) + ". الحجز بيتم من صفحة الكورس، وبعد ما تحجز بيوصلك رقم المحفظة، تبعت صورة التحويل، ونأكد الحجز يدويًا وبعدها الكورس بيفتح كامل.";
