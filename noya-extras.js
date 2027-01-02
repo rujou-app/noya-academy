@@ -81,6 +81,20 @@
       } catch (e) { NA.toast("مش عارف أضيف: " + e.message); }
     };
 
+    NA.editSessionLink = async function (id) {
+      if (!NA.state.user) { NA.signIn(); return; }
+      const s = (NA.sessions || []).find(x => x.id === id); if (!s) return;
+      const cur = s.link || "";
+      const raw = prompt("لينك الحصة (جوجل ميت أو زوم) — سيبه فاضي لو الحصة جوه نويا لايف:", cur);
+      if (raw === null) return;
+      const link = raw.trim() ? safeLink(raw) : "";
+      if (raw.trim() && !link) { NA.toast("اللينك مش صحيح — لازم يبدأ بـ https://"); return; }
+      try {
+        await FS.setDoc(FS.doc(NA.db, "sessions", id), { link }, { merge: true });
+        NA.toast(link ? "اللينك اتحفظ ✅" : "اللينك اتشال"); paint();
+      } catch (e) { NA.toast("مش عارف أحفظ: " + e.message); }
+    };
+
     NA.delSession = async function (id) {
       try { await FS.deleteDoc(FS.doc(NA.db, "sessions", id)); NA.toast("اتشالت"); paint(); }
       catch (e) { NA.toast("مش عارف أشيل: " + e.message); }
@@ -102,8 +116,10 @@
         <p class="muted small" style="margin:0">${NA.esc(s.courseTitle || "")}${s.note ? " · " + NA.esc(s.note) : ""}</p>
         ${s.link && !isHw ? `<div class="hud" style="margin-top:10px;align-items:center">
           <a class="btn gold sm" href="${NA.esc(safeLink(s.link))}" target="_blank" rel="noopener">دخول الحصة</a>
-          <span class="chip">أونلاين · لينك خارجي</span></div>` : ""}
-        ${canDel ? `<button class="btn ghost sm" style="margin-top:8px" onclick="NA.delSession('${s.id}')">حذف</button>` : ""}
+          <span class="chip">عن بُعد · لينك خارجي</span></div>` : ""}
+        ${canDel ? `<div class="hud" style="margin-top:8px">
+          <button class="btn ghost sm" onclick="NA.editSessionLink('${s.id}')">${s.link && !isHw ? "تعديل لينك الحصة" : (isHw ? "إضافة لينك" : "إضافة لينك الحصة")}</button>
+          <button class="btn ghost sm" onclick="NA.delSession('${s.id}')">حذف</button></div>` : ""}
       </div>`;
     }
 
@@ -119,8 +135,8 @@
             <span class="chip">${NA.ar(list.length)} قادم</span></div>
           <details id="schedForm" class="card" style="margin-bottom:14px">
             <summary style="cursor:pointer;font-weight:600;color:var(--purple)">إضافة محاضرة أو واجب</summary>
-            ${mine.length ? `<div style="margin-top:12px">
-              <label class="lbl">الكورس</label><select class="inp" id="sCourse">${opts}</select>
+            <div style="margin-top:12px">
+              <label class="lbl">الكورس</label>${mine.length ? `<select class="inp" id="sCourse">${opts}</select>` : `<select class="inp" id="sCourse" disabled><option>لسه مفيش كورس باسمك</option></select>`}
               <label class="lbl">النوع</label><select class="inp" id="sKind"><option value="lecture">محاضرة</option><option value="homework">واجب</option></select>
               <label class="lbl">العنوان</label><input class="inp" id="sTitle" placeholder="مثال: مراجعة الوحدة الأولى">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -130,8 +146,10 @@
               <label class="lbl">ملاحظة (اختياري)</label><input class="inp" id="sNote" placeholder="مثال: هنحل أسئلة الطلبة">
               <label class="lbl">لينك الحصة الخارجي (اختياري)</label><input class="inp" id="sLink" dir="ltr" placeholder="https://meet.google.com/...">
               <p class="muted small" style="margin:6px 0 0">جوجل ميت أو زوم — الطالب هيلاقي زرار «دخول الحصة» في جدوله. سيبه فاضي لو الحصة جوه نويا لايف.</p>
-              <button class="btn gold sm" style="margin-top:10px" onclick="NA.addSessionForm()">احفظ</button>
-            </div>` : `<p class="muted small" style="margin-top:10px">اعمل كورس الأول عشان تقدر تضيف محاضرة.</p>`}
+              ${mine.length ? `<button class="btn gold sm" style="margin-top:10px" onclick="NA.addSessionForm()">احفظ</button>`
+                : `<p class="muted small" style="margin:8px 0 0">اعمل كورس الأول عشان تقدر تحفظ المحاضرة.</p>
+                   <button class="btn ghost sm" style="margin-top:10px" onclick="NA.newCourse()">+ كورس جديد</button>`}
+            </div>
           </details>
           ${list.length ? list.map(s => schedCard(s, true)).join("") : `<div class="empty"><b>مفيش محاضرات جاية</b><p class="muted small">ضيف أول محاضرة، وهتظهر لطلبتك في الكورس، وهيتبعتلك تنبيه قبلها بساعة.</p></div>`}`;
       }
@@ -170,7 +188,8 @@
         const hours = Math.round(diff / 3600000);
         const when = hours < 1 ? "بعد أقل من ساعة" : hours < 24 ? "بعد " + NA.ar(hours) + " ساعة" : "بكرة";
         return `<div class="post"><div class="ph"><span class="tag">${s.kind === "homework" ? "واجب" : "محاضرة"}</span><span>${when}</span></div>
-          <h5>${NA.esc(s.title)}</h5><p class="muted small" style="margin:0">${NA.esc(s.courseTitle || "")} · ${fmt(s.at)}</p></div>`;
+          <h5>${NA.esc(s.title)}</h5><p class="muted small" style="margin:0">${NA.esc(s.courseTitle || "")} · ${fmt(s.at)}</p>
+          ${s.link && s.kind !== "homework" ? `<a class="btn gold sm" style="margin-top:8px" href="${NA.esc(safeLink(s.link))}" target="_blank" rel="noopener">دخول الحصة</a>` : ""}</div>`;
       }).join("");
     }
 
