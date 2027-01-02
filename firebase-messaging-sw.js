@@ -3,7 +3,7 @@ importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js
 importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-  apiKey: "AIzaSyCe6Fv_zBWnIoEetcg5c7wc2To_XX91NBQ",
+  apiKey: "AIzaSyDlJzwvKTaMt8uMjrvEMHPjOyOSD0JrcbY",
   authDomain: "noya-academy.firebaseapp.com",
   projectId: "noya-academy",
   storageBucket: "noya-academy.firebasestorage.app",
