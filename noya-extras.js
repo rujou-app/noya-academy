@@ -1,3 +1,4 @@
+import("./noya-skins.js");
 /* ===== إضافات نويا أكاديمي: جدول المحاضرات + الواجبات + الإشعارات ===== */
 (function () {
   const wait = setInterval(() => {
