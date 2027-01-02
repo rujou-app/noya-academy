@@ -1,4 +1,4 @@
-import("./noya-skins.js?v=6");
+import("./noya-skins.js?v=" + Date.now());
 /* ===== إضافات نويا أكاديمي: جدول المحاضرات + الواجبات + الإشعارات ===== */
 (function () {
   const wait = setInterval(() => {
