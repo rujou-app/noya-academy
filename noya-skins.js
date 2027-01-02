@@ -156,7 +156,7 @@
       '<button class="btn ghost sm" type="button">انسخ الرابط</button>';
     d.querySelector("button").onclick = function(){
       var inp = d.querySelector("input");
-      try { inp.select(); document.execCommand("copy"); toast("اتنسخ ✅ ابعتيه لأي حد"); }
+      try { inp.select(); document.execCommand("copy"); toast("اتنسخ، ابعتيه لأي حد"); }
       catch(e){ toast("اختار الرابط وانسخه"); }
     };
     box.appendChild(d);
@@ -275,7 +275,7 @@
       return "في قسم «امتحانات» تقدر تعمل امتحان سريع بالوقت وتشوف نتيجتك وغلطاتك.";
     }
     if (has("تواصل","رقم","واتس","اتصل","مساعده","مساعدة","دعم")) {
-      return "تقدر تكلمنا على " + PHONE + ". لو سؤالك مش عن الكورسات، اكتب اسمك ورقمك وأنا أوصّلها لفريق نويا وهنرجعلك.";
+      return "تقدر تكلمنا على " + PHONE + ". لو سؤالك مش عن الكورسات، اكتب اسمك ورقمك وأنا أوصّلها لتيم نويا وهنرجعلك.";
     }
     if (has("مين","نويا","مين انت","انت مين")) {
       return "نويا أكاديمي منصة كورسات عربية. الكورسات كلها بتراجع قبل النشر، وأي حاجة مش موجودة بتتضاف لما تخلص.";
@@ -312,7 +312,7 @@
     function leadForm(){
       var f = el("div", "lead");
       f.innerHTML = '<input id="nxName" placeholder="اسمك"><input id="nxContact" placeholder="رقمك أو إيميلك" dir="ltr">' +
-        '<button type="button" id="nxSend">ابعت لفريق نويا</button>';
+        '<button type="button" id="nxSend">ابعت لتيم نويا</button>';
       msgs.appendChild(f); msgs.scrollTop = msgs.scrollHeight;
       f.querySelector("#nxSend").onclick = function(){
         var n = f.querySelector("#nxName").value.trim(), c = f.querySelector("#nxContact").value.trim();
@@ -324,7 +324,7 @@
           else localLead(payload);
         } catch(e) { localLead(payload); }
         f.remove();
-        push("تمام " + n + "، وصلني. فريق نويا هيرجعلك على " + c + " في أقرب وقت.", "bot");
+        push("تمام " + n + "، وصلني. تيم نويا هيرجعلك على " + c + " في أقرب وقت.", "bot");
       };
     }
     function localLead(p) {
@@ -335,7 +335,7 @@
       push(q, "me");
       var a = answer(q);
       if (a) { push(a, "bot"); return; }
-      push("السؤال ده مش عندي إجابة مؤكدة له من بيانات المنصة، ومش هخترع لك معلومة. لو تحب، سيبلي اسمك ورقمك وأنا أوصّلها لفريق نويا وهنرد عليك.", "bot");
+      push("السؤال ده مش عندي إجابة مؤكدة له من بيانات المنصة، ومش هخترع لك معلومة. لو تحب، سيبلي اسمك ورقمك وأنا أوصّلها لتيم نويا وهنرد عليك.", "bot");
       leadForm();
     }
 
@@ -343,7 +343,7 @@
       box.classList.toggle("on"); btn.classList.toggle("on", box.classList.contains("on"));
       if (box.classList.contains("on") && !msgs.dataset.init) {
         msgs.dataset.init = "1";
-        push("أهلًا بيك في نويا 👋 أنا مساعد المنصة. اسألني عن أي كورس، سعره، إزاي تشترك، أو الشهادة.", "bot");
+        push("أهلًا بيك في نويا. أنا مساعد المنصة. اسألني عن أي كورس، سعره، إزاي تشترك، أو الشهادة.", "bot");
       }
     };
     box.querySelector(".hd button").onclick = function(){ box.classList.remove("on"); btn.classList.remove("on"); };
