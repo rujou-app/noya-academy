@@ -207,6 +207,9 @@
   #nxBot input{flex:1;border:1px solid var(--line,#E9E1D3);background:transparent;color:var(--text,#1C2233);
     border-radius:999px;padding:11px 15px;font:inherit;font-size:13px}
   #nxBot input:focus{outline:none;border-color:var(--orange,#FF6933)}
+  #nxBot .mic{border:1px solid var(--line,#E9E1D3);background:transparent;color:var(--text,#1C2233);border-radius:50%;width:42px;height:42px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+  #nxBot .mic.rec{border-color:var(--orange,#FF6933);color:var(--orange,#FF6933)}
+  #nxBot .mic svg{width:18px;height:18px}
   #nxBot .send{border:0;border-radius:50%;width:42px;height:42px;cursor:pointer;color:#fff;
     background:linear-gradient(140deg,var(--orange,#FF6933),var(--orange-2,#FF8A5C));font-size:16px}
   #nxBot .lead{display:grid;gap:8px;padding:12px;border-top:1px solid var(--line,#E9E1D3)}
@@ -235,13 +238,13 @@
     return score > 0 ? best : null;
   }
 
-  var CATS_STATIC=[{"id":"rasm","name":"رسم","field":"رسم","desc":"رسم بالرصاص والألوان — من أول خط لحد البورتريه","free":["كورس رسم من الصفر للاحتراف — ورشة رسم art","كورس الرسم للمبتدئين - قواعد الرسم الأكاديمية — Eslam Attia - إسلام عطية"]},{"id":"design","name":"ديزاين","field":"تصميم","desc":"تصميم جرافيك وواجهات وهوية بصرية","free":[]},{"id":"marketing","name":"تسويق","field":"تسويق","desc":"تسويق رقمي وسوشيال ميديا وإعلانات","free":[]},{"id":"accounting","name":"محاسبة","field":"محاسبة","desc":"محاسبة مالية من الصفر لحد المسك الدفتري","free":["101 مبادئ المحاسبة — المقررات المفتوحة - Open Courses","كورس المحاسب المالي المحترف المجاني - PFA — AccFlex ERP - اكفليكس"]},{"id":"excel","name":"إكسل","field":"إكسل","desc":"إكسل من الجداول الأولى لحد الدوال والتقارير","free":["احترف أكسل - الكورس الكامل — Mohamed Al Assaal - اتعلم مع العسال","دورة اكسل الشاملة (مبتدئ - متوسط - متقدم) — تكنو U"]},{"id":"ai","name":"ذكاء اصطناعي","field":"ذكاء اصطناعي","desc":"أساسيات الذكاء الاصطناعي وتعلم الآلة وأدواته","free":["دورة الذكاء الاصطناعي من الصفر — تكنو U","مقدمة في الذكاء الاصطناعي (بالعربي) — Amr S. Ghoneim"]},{"id":"handmade","name":"هاند ميد","field":"هاند ميد","desc":"كروشيه وتطريز وأشغال يدوية","free":["سلسلة تعليم الكروشيه من صفر للمبتدئين — Dalia Sadek","تعلم التطريز من البداية للاحتراف — Samar Kamal"]},{"id":"montage","name":"مونتاج","field":"مونتاج","desc":"مونتاج فيديو على الكمبيوتر والموبايل","free":["تعلم مونتاج الفيديو من الصفر - Premiere Pro — mostafa makram TV","كورس مونتاج من الهاتف على CapCut — MR_GRD | MOHAMED ALI"]},{"id":"cooking","name":"طبخ","field":"طبخ","desc":"أساسيات المطبخ ووصفات خطوة بخطوة","free":["دورة أساسيات الطبخ — Goody | قودي","سلسلة تعليم الطبخ للمبتدئين — يوميات بيتي - Asmaa Mohamed"]},{"id":"makeup","name":"ميكب","field":"ميكب","desc":"ميكب من الأساسيات للتطبيقات الكاملة","free":["سلسلة سونا لتعلم المكياج من A-Z — Makeupbysouna"]},{"id":"sewing","name":"خياطة","field":"خياطة","desc":"خياطة وتفصيل وباترون","free":["الكورس الكامل المجاني لتعليم الخياطة والباترون — حسام عماره - تعليم الخياطة"]},{"id":"code","name":"برمجة","field":"برمجة","desc":"كود من الصفر — ويب وجافاسكريبت","free":[]},{"id":"languages","name":"لغات","field":"لغات","desc":"إنجليزي من أول كلمة","free":[]},{"id":"office","name":"أوفيس","field":"أوفيس","desc":"أكسل ووورد وبوربوينت للشغل والدراسة","free":[]},{"id":"photo","name":"تصوير","field":"تصوير","desc":"كاميرا وإضاءة وتكوين","free":[]},{"id":"trading","name":"تداول","field":"تداول","desc":"فوركس وأساسيات السوق","free":[]},{"id":"skills","name":"مهارات","field":"مهارات","desc":"وقت وتنظيم وأساسيات الشغل","free":[]}];function cats(){return (window.CATS&&window.CATS.length?window.CATS:CATS_STATIC);}function findCat(q){var best=null;cats().forEach(function(c){var n=(c.name||"").replace(/[أإآ]/g,"ا");if(n&&q.indexOf(n)!==-1&&(!best||n.length>best.name.length)){best=c;}});return best;}
+  var CATS_STATIC=[{"id":"rasm","name":"رسم","field":"رسم","desc":"رسم بالرصاص والألوان — من أول خط لحد البورتريه","free":["كورس رسم من الصفر للاحتراف — ورشة رسم art","كورس الرسم للمبتدئين - قواعد الرسم الأكاديمية — Eslam Attia - إسلام عطية"]},{"id":"design","name":"ديزاين","field":"تصميم","desc":"تصميم جرافيك وواجهات وهوية بصرية","free":[]},{"id":"marketing","name":"تسويق","field":"تسويق","desc":"تسويق رقمي وسوشيال ميديا وإعلانات","free":[]},{"id":"accounting","name":"محاسبة","field":"محاسبة","desc":"محاسبة مالية من الصفر لحد المسك الدفتري","free":["101 مبادئ المحاسبة — المقررات المفتوحة - Open Courses","كورس المحاسب المالي المحترف المجاني - PFA — AccFlex ERP - اكفليكس"]},{"id":"excel","name":"إكسل","field":"إكسل","desc":"إكسل من الجداول الأولى لحد الدوال والتقارير","free":["احترف أكسل - الكورس الكامل — Mohamed Al Assaal - اتعلم مع العسال","دورة اكسل الشاملة (مبتدئ - متوسط - متقدم) — تكنو U"]},{"id":"ai","name":"ذكاء اصطناعي","field":"ذكاء اصطناعي","desc":"أساسيات الذكاء الاصطناعي وتعلم الآلة وأدواته","free":["دورة الذكاء الاصطناعي من الصفر — تكنو U","مقدمة في الذكاء الاصطناعي (بالعربي) — Amr S. Ghoneim"]},{"id":"handmade","name":"هاند ميد","field":"هاند ميد","desc":"كروشيه وتطريز وأشغال يدوية","free":["سلسلة تعليم الكروشيه من صفر للمبتدئين — Dalia Sadek","تعلم التطريز من البداية للاحتراف — Samar Kamal"]},{"id":"montage","name":"مونتاج","field":"مونتاج","desc":"مونتاج فيديو على الكمبيوتر والموبايل","free":["تعلم مونتاج الفيديو من الصفر - Premiere Pro — mostafa makram TV","كورس مونتاج من الهاتف على CapCut — MR_GRD | MOHAMED ALI"]},{"id":"cooking","name":"طبخ","field":"طبخ","desc":"أساسيات المطبخ ووصفات خطوة بخطوة","free":["دورة أساسيات الطبخ — Goody | قودي","سلسلة تعليم الطبخ للمبتدئين — يوميات بيتي - Asmaa Mohamed"]},{"id":"makeup","name":"ميكب","field":"ميكب","desc":"ميكب من الأساسيات للتطبيقات الكاملة","free":["سلسلة سونا لتعلم المكياج من A-Z — Makeupbysouna"]},{"id":"sewing","name":"خياطة","field":"خياطة","desc":"خياطة وتفصيل وباترون","free":["الكورس الكامل المجاني لتعليم الخياطة والباترون — حسام عماره - تعليم الخياطة"]},{"id":"code","name":"برمجة","field":"برمجة","desc":"كود من الصفر — ويب وجافاسكريبت","free":[]},{"id":"languages","name":"لغات","field":"لغات","desc":"إنجليزي من أول كلمة","free":[]},{"id":"office","name":"أوفيس","field":"أوفيس","desc":"أكسل ووورد وبوربوينت للشغل والدراسة","free":[]},{"id":"photo","name":"تصوير","field":"تصوير","desc":"كاميرا وإضاءة وتكوين","free":[]},{"id":"trading","name":"تداول","field":"تداول","desc":"فوركس وأساسيات السوق","free":[]},{"id":"skills","name":"مهارات","field":"مهارات","desc":"وقت وتنظيم وأساسيات الشغل","free":[]}];function cats(){var base=(window.CATS&&window.CATS.length?window.CATS:CATS_STATIC).slice();var seen={};base.forEach(function(c){seen[c.name]=1;});courses().forEach(function(c){var n=c.subject;if(n&&!seen[n]){seen[n]=1;base.push({id:"",name:n,field:n,desc:"",free:[]});}});return base;}function freeList(){return (window.FREE||[]);}function catLink(c){return c.id?("<a href=\"#/cat/"+c.id+"\">افتح صفحة القسم</a>"):"<a href=\"#/courses\">شوف الكورسات</a>";}function lessons(){var out=[];courses().forEach(function(c){(c.units||[]).forEach(function(u){(u.lessons||[]).forEach(function(l){out.push({cid:c.id,id:l.id,title:l.title||"",desc:l.desc||l.summary||"",course:c.title});});});});return out;}function findLesson(q){var best=null,score=0;lessons().forEach(function(l){var t=(l.title+" "+l.desc).toLowerCase();var n=0;q.split(/\s+/).forEach(function(w){if(w.length>2&&t.indexOf(w)!==-1)n++;});if(n>score){score=n;best=l;}});return score>0?best:null;}function findCat(q){var best=null;cats().forEach(function(c){var n=(c.name||"").replace(/[أإآ]/g,"ا");if(n&&q.indexOf(n)!==-1&&(!best||n.length>best.name.length)){best=c;}});return best;}
   /* الردود: كلها من بيانات الموقع الحقيقية، ومفيش أي اختراع */
   function answer(q){
     var s = q.replace(/[أإآ]/g,"ا").toLowerCase();
     var has = function(){ for (var i=0;i<arguments.length;i++) if (s.indexOf(arguments[i]) !== -1) return true; return false; };
     var c = findCourse(s);
-    var cat=findCat(s);if(cat){var f=cat.free||[];return "قسم «"+cat.name+"» موجود على المنصة: "+(cat.desc||"")+". فيه "+NA.ar(f.length)+" كورس مجاني من يوتيوب"+(f.length?"، زي: "+f.slice(0,2).join(" و "):"")+". <a href=\"#/cat/"+cat.id+"\">افتح صفحة القسم</a>.";}if(has("اقسام")){return "الأقسام على المنصة: "+cats().map(function(c){return c.name;}).join("، ")+". قولي اسم القسم وأنا أقولك اللي فيه.";}
+    var cat=findCat(s);if(cat){var f=(cat.free&&cat.free.length)?cat.free:freeList().filter(function(x){return x.field===cat.field;}).map(function(x){return x.title+" — "+x.author;});return "قسم «"+cat.name+"» موجود على المنصة: "+(cat.desc||"")+". فيه "+NA.ar(f.length)+" كورس مجاني من يوتيوب"+(f.length?"، زي: "+f.slice(0,2).join(" و "):"")+". "+catLink(cat)+".";}if(has("اقسام")){return "الأقسام على المنصة: "+cats().map(function(c){return c.name;}).join("، ")+". قولي اسم القسم وأنا أقولك اللي فيه.";}
 
     if (has("سعر","بكام","تمن","فلوس","ادفع","دفع","كاش")) {
       if (c) return "«" + c.title + "» سعره " + price(c) + ". الحجز بيتم من صفحة الكورس، وبعد ما تحجز بيوصلك رقم المحفظة، تبعت صورة التحويل، ونأكد الحجز يدويًا وبعدها الكورس بيفتح كامل.";
@@ -282,6 +285,7 @@
     if (has("مين","نويا","مين انت","انت مين")) {
       return "نويا أكاديمي منصة كورسات عربية. الكورسات كلها بتراجع قبل النشر، وأي حاجة مش موجودة بتتضاف لما تخلص.";
     }
+    if (has("اشرح","فسر","مش فاهم","وضح","ازاي احل","مساله","تدريب","تمرين")){var L=findLesson(s);if(L)return "الدرس اللي يخص سؤالك: «"+L.title+"» في كورس «"+L.course+"». "+(L.desc?L.desc+" ":"")+"<a href=\"#/lesson/"+L.cid+"/"+L.id+"\">افتح الدرس</a>.";return "مفيش عندي درس على المنصة يغطي السؤال ده بالتحديد، ومش هخترع شرح. تحب أرشحلك أقرب كورس أو أجمعلك سؤالك لتيم نويا؟";}    if (has("اذاكر","مذاكره","مذاكرة","خطه","خطة","مراجعه","مراجعة","امتحان")){var ls=lessons();if(ls.length){return "خطة سريعة: درس واحد كل يوم من أقرب كورس ليك، وبعد كل ٣ دروس راجع في قسم «مراجعة»، وجرّب امتحان قصير في «امتحانات». عندنا "+NA.ar(ls.length)+" درس على المنصة — قولي الكورس وأنا أرتّبلك الدروس.";}return "لسه مفيش دروس منشورة أقدر أبني عليها خطة. أول ما ينزل كورس هعملّك خطة من دروسه.";}
     if (c) return "«" + c.title + "»: " + price(c) + " · " + NA.ar(NA.lessonCount(c)) + " درس. " + (c.tagline || "") + " تحب تحجز ولا تشوف الدروس الأول؟";
     return null; /* مش عارف */
   }
@@ -294,16 +298,16 @@
     var btn = el("button"); btn.id="nxBotBtn"; btn.type="button"; btn.setAttribute("aria-label","مساعد نويا"); btn.textContent="؟";
     var box = el("div"); box.id="nxBot";
     box.innerHTML =
-      '<div class="hd"><i>ن</i><div><b>مساعد نويا</b><span>اسألني عن الكورسات والأسعار والتسجيل</span></div>' +
+      '<div class="hd"><i>ن</i><div><b>مساعد نويا</b><span>اسألني عن الكورسات أو أي سؤال دراسي</span></div>' +
       '<button type="button" aria-label="إغلاق">×</button></div>' +
       '<div class="msgs" id="nxMsgs"></div>' +
       '<div class="quick" id="nxQuick">' +
         '<button type="button">إيه الكورسات الموجودة؟</button>' +
         '<button type="button">الأسعار كام؟</button>' +
         '<button type="button">أشترك إزاي؟</button>' +
-        '<button type="button">الشهادة إزاي؟</button>' +
+        '<button type="button">ساعدني أذاكر</button>' +
       '</div>' +
-      '<form id="nxForm"><input id="nxQ" placeholder="اكتب سؤالك بالعامية…" autocomplete="off"><button class="send" type="submit" aria-label="ابعت">↑</button></form>';
+      '<form id="nxForm"><input id="nxQ" placeholder="اكتب سؤالك بالعامية…" autocomplete="off"><button type="button" id="nxMic" class="mic" aria-label="اتكلم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg></button><button class="send" type="submit" aria-label="ابعت">↑</button></form>';
     document.body.appendChild(btn); document.body.appendChild(box);
 
     var msgs = box.querySelector("#nxMsgs");
@@ -333,11 +337,36 @@
       try { var a = JSON.parse(localStorage.getItem("noya.leads") || "[]"); a.push(p); localStorage.setItem("noya.leads", JSON.stringify(a)); } catch(e) {}
     }
 
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var mic = box.querySelector("#nxMic");
+    if (!SR) { mic.style.display = "none"; }
+    else {
+      var rec = new SR(); rec.lang = "ar-EG"; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+      var listening = false;
+      mic.onclick = function(){
+        if (listening) { try { rec.stop(); } catch(e) {} return; }
+        try {
+          rec.start(); listening = true; mic.classList.add("rec");
+          box.querySelector("#nxQ").placeholder = "بتسمعك… اتكلم";
+        } catch(e) { listening = false; mic.classList.remove("rec"); push("مش قادر أفتح المايك — اكتب سؤالك وأنا أرد.", "bot"); }
+      };
+      rec.onresult = function(ev){
+        var t = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+        listening = false; mic.classList.remove("rec"); box.querySelector("#nxQ").placeholder = "اكتب سؤالك بالعامية…";
+        if (t.trim()) respond(t.trim());
+      };
+      rec.onerror = function(ev){
+        listening = false; mic.classList.remove("rec"); box.querySelector("#nxQ").placeholder = "اكتب سؤالك بالعامية…";
+        if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) push("محتاج إذن المايك من المتصفح عشان تكلّمني — أو اكتب سؤالك.", "bot");
+      };
+      rec.onend = function(){ listening = false; mic.classList.remove("rec"); box.querySelector("#nxQ").placeholder = "اكتب سؤالك بالعامية…"; };
+    }
+
     function respond(q){
       push(q, "me");
       var a = answer(q);
       if (a) { push(a, "bot"); return; }
-      push("السؤال ده مش عندي إجابة مؤكدة له من بيانات المنصة، ومش هخترع لك معلومة. لو تحب، سيبلي اسمك ورقمك وأنا أوصّلها لتيم نويا وهنرد عليك.", "bot");
+      push("السؤال ده مش عندي إجابة مؤكدة له من بيانات المنصة، ومش هخترع لك معلومة. لو سؤال دراسي اكتب اسم الدرس أو الكورس وأنا أوديك عليه. ولو تحب، سيبلي اسمك ورقمك وأنا أوصّلها لتيم نويا وهنرد عليك.", "bot");
       leadForm();
     }
 
@@ -345,7 +374,8 @@
       box.classList.toggle("on"); btn.classList.toggle("on", box.classList.contains("on"));
       if (box.classList.contains("on") && !msgs.dataset.init) {
         msgs.dataset.init = "1";
-        push("أهلًا بيك في نويا. أنا مساعد المنصة. اسألني عن أي كورس، سعره، إزاي تشترك، أو الشهادة.", "bot");
+        push("أهلًا بيك في نويا. أنا مساعدك في المنصة: اسألني عن أي كورس أو سعره، أو أي حاجة في الدراسة وأنا أساعدك — وبتقدر تتكلم بدل ما تكتب.", "bot");
+        if (!SR) push("المتصفح ده مش بيدعم الإدخال بالصوت — اكتب سؤالك وأنا أرد عادي.", "bot");
       }
     };
     box.querySelector(".hd button").onclick = function(){ box.classList.remove("on"); btn.classList.remove("on"); };
