@@ -108,15 +108,17 @@
       return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
     }
     /* ---------- الرسم ---------- */
-    function schedCard(s, canDel) {
+    function schedCard(s, canDel, canJoin) {
+      if (canJoin === undefined) canJoin = true;
       const isHw = s.kind === "homework";
       return `<div class="post" style="margin-bottom:8px">
         <div class="ph"><span class="tag">${isHw ? "واجب" : "محاضرة"}</span><span>${fmt(s.at)}</span></div>
         <h5>${NA.esc(s.title)}</h5>
         <p class="muted small" style="margin:0">${NA.esc(s.courseTitle || "")}${s.note ? " · " + NA.esc(s.note) : ""}</p>
-        ${s.link && !isHw ? `<div class="hud" style="margin-top:10px;align-items:center">
+        ${s.link && !isHw ? (canJoin ? `<div class="hud" style="margin-top:10px;align-items:center">
           <a class="btn gold sm" href="${NA.esc(safeLink(s.link))}" target="_blank" rel="noopener">دخول الحصة</a>
-          <span class="chip">عن بُعد · لينك خارجي</span></div>` : ""}
+          <span class="chip">عن بُعد · لينك خارجي</span></div>`
+          : `<div class="hud" style="margin-top:10px;align-items:center"><span class="chip">عن بُعد · لينك الحصة لطلبة الكورس</span></div>`) : ""}
         ${canDel ? `<div class="hud" style="margin-top:8px">
           <button class="btn ghost sm" onclick="NA.editSessionLink('${s.id}')">${s.link && !isHw ? "تعديل لينك الحصة" : (isHw ? "إضافة لينك" : "إضافة لينك الحصة")}</button>
           <button class="btn ghost sm" onclick="NA.delSession('${s.id}')">حذف</button></div>` : ""}
@@ -159,8 +161,9 @@
         const cid = sbox.dataset.cid;
         const lec = NA.courseSessions(cid), hw = NA.courseHomework(cid);
         if (!lec.length && !hw.length) { sbox.innerHTML = ""; return; }
+        const canJoin = !!(NA.state.user && NA.enrolled && NA.enrolled(cid));
         sbox.innerHTML = `<h2 style="font-size:20px;margin:26px 0 12px">جدول الكورس</h2>
-          ${lec.map(s => schedCard(s, false)).join("")}${hw.map(s => schedCard(s, false)).join("")}`;
+          ${lec.map(s => schedCard(s, false, canJoin)).join("")}${hw.map(s => schedCard(s, false, canJoin)).join("")}`;
       }
       /* حسابي: إشعارات جوه الموقع */
       const nb = document.getElementById("notifBox");
