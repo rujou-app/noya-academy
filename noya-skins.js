@@ -312,7 +312,7 @@
     function leadForm(){
       var f = el("div", "lead");
       f.innerHTML = '<input id="nxName" placeholder="اسمك"><input id="nxContact" placeholder="رقمك أو إيميلك" dir="ltr">' +
-        '<button type="button" id="nxSend">ابعتلفريق نويا</button>';
+        '<button type="button" id="nxSend">ابعت لفريق نويا</button>';
       msgs.appendChild(f); msgs.scrollTop = msgs.scrollHeight;
       f.querySelector("#nxSend").onclick = function(){
         var n = f.querySelector("#nxName").value.trim(), c = f.querySelector("#nxContact").value.trim();
