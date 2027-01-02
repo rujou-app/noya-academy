@@ -1075,6 +1075,20 @@ footer .brand-mark{background:rgba(255,255,255,.16)}
 .sday.on{background:var(--orange);color:#fff;font-weight:700}
 .play{background:#fff;border:1px dashed #D9CFF2;border-radius:18px;padding:18px;text-align:center}
 
+/* ===== مراجعة بصرية: ورق كريمي وحبر كحلي ===== */
+:root{
+  --paper:#FAF6EE; --paper-2:#FFFCF6; --cream:#FAF6EE;
+  --text:#1C2233; --ink:#161D2E;
+  --line:#E9E1D3; --line-2:#DCD2C0;
+}
+body{background:var(--paper);color:var(--text);font-size:16.5px;line-height:1.9}
+.top{background:rgba(250,246,238,.93);border-bottom:1px solid var(--line)}
+.sec{background:transparent}
+.card,.post,.lrow,.empty,.lock,.lvl,.badge,.brow{background:#fff;border:1px solid var(--line)}
+.ldesc{display:block;font-style:normal;font-size:12.5px;line-height:1.75;color:var(--muted);margin-top:5px;max-width:64ch}
+.sec-head h2{font-size:clamp(22px,3vw,30px)}
+.panel,.foot,.cta{background:var(--paper-2)}
+
 </style>
 </head>
 <body>
@@ -1178,7 +1192,9 @@ NA.isTeacher = () => !!(NA.state.me && (NA.state.me.role === "teacher" || NA.sta
 NA.init = function (onReady) {
   // الكورسات والمسارات والمنشورات: قراءة عامة ومستمرة (realtime)
   onSnapshot(collection(db, "courses"), snap => {
-    NA.state.courses = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    const docs = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    const builtin = (NA.builtinCourses || []).filter(b => !docs.some(d => d.id === b.id));
+    NA.state.courses = docs.concat(builtin);
     NA.emit("courses");
   }, err => console.warn("courses", err.message));
 
@@ -1718,6 +1734,71 @@ window.NOYA_JS_COURSE = {
   ]
 };
 
+/* ===== كورسات جاهزة للمراجعة (مسودات — مش منشورة) =====
+   كل درس فيه عنوان + وصف قصير. المحتوى الكامل (فيديو/صوت/ملفات) بيتضاف بعد موافقة هيام. */
+NA.builtinCourses = [
+  {
+    id: "quran-basics",
+    title: "كورس القرآن",
+    tagline: "من قراءة صحيحة للتجويد الأساسي، لخطة حفظ عملية، لتفسير مبسط لقصار السور.",
+    subject: "علوم القرآن",
+    teacherId: "noya",
+    teacherName: "",
+    cover: "",
+    price: null,
+    status: "draft",
+    kind: "levels",
+    units: [
+      { title: "المستوى الأول: القراءة الصحيحة", lessons: [
+        { id: "q1", title: "مخارج الحروف", mins: 14, desc: "أين يخرج كل حرف، وأشهر الأخطاء في النطق، وتمرين على الحروف المتقاربة." },
+        { id: "q2", title: "أحكام النون الساكنة والتنوين", mins: 16, desc: "الإظهار والإدغام والإقلاب والإخفاء بترتيب سهل وأمثلة من قصار السور." },
+        { id: "q3", title: "المدود", mins: 13, desc: "المد الطبيعي والمد الفرعي، وعلامات الوقف على المد في المصحف." },
+        { id: "q4", title: "الوقف والابتداء", mins: 12, desc: "إزاي تقف في مكان مناسب وتكمل من مكان مناسب من غير ما يتغير المعنى." }
+      ]},
+      { title: "المستوى الثاني: الحفظ والمراجعة", lessons: [
+        { id: "q5", title: "خطة الحفظ اليومية", mins: 12, desc: "كم صفحة، وإزاي تقسّم وقتك، وإزاي تتعامل مع الأيام اللي بتتأخر فيها." },
+        { id: "q6", title: "حفظ جزء عمّ — من النبأ للطارق", mins: 18, desc: "تقسيم السور الصغيرة على أيام، والطريقة: سماع، تكرار، تسميع." },
+        { id: "q7", title: "تثبيت المحفوظ", mins: 11, desc: "المراجعة البعيدة والقريبة، وإزاي تمنع نسيان اللي حفظته." }
+      ]},
+      { title: "المستوى الثالث: التفسير المبسط", lessons: [
+        { id: "q8", title: "مقدمة في التفسير", mins: 13, desc: "يعني إيه تفسير، وأسباب النزول، وأشهر كتب التفسير للمبتدئين." },
+        { id: "q9", title: "تفسير سورة الفاتحة", mins: 17, desc: "معنى كل آية كلمة كلمة، وليه بنقراها في كل صلاة." },
+        { id: "q10", title: "تفسير قصار السور", mins: 19, desc: "الإخلاص والفلق والناس والمعوذتين: المعنى والسبب والفضل." }
+      ]}
+    ]
+  },
+  {
+    id: "sewing-basics",
+    title: "كورس التفصيل والخياطة من الصفر",
+    tagline: "من اختيار الأدوات والقماش، للباترون، لتنفيذ أول قطعة كاملة بإيدك.",
+    subject: "خياطة وتفصيل",
+    teacherId: "noya",
+    teacherName: "",
+    cover: "",
+    price: null,
+    status: "draft",
+    kind: "levels",
+    units: [
+      { title: "المستوى الأول: الأدوات والأساسيات", lessons: [
+        { id: "s1", title: "الأدوات والماكينة", mins: 15, desc: "المقص والخيوط والإبر، وإزاي تختار ماكينة مناسبة وتركّبها وتشتغل عليها أول مرة." },
+        { id: "s2", title: "أنواع الأقمشة", mins: 13, desc: "القطن والكتان والساتان، وإزاي تعرف القماش المناسب لكل قطعة واتجاه النسيج." },
+        { id: "s3", title: "أخذ القياسات", mins: 12, desc: "القياسات الأساسية للجسم بالطريقة الصحيحة، وإزاي تدوّنها في ورقة واحدة." }
+      ]},
+      { title: "المستوى الثاني: الباترون", lessons: [
+        { id: "s4", title: "أساسيات الباترون", mins: 16, desc: "مصطلحات الباترون، والفرق بين الباترون الجاهز والباترون المرسوم على مقاسك." },
+        { id: "s5", title: "باترون الجيبة الأساسية", mins: 20, desc: "رسم الجيبة خطوة خطوة على الورق، مع مقاساتك انت." },
+        { id: "s6", title: "تعديل الباترون على المقاس", mins: 14, desc: "توسيع وتضييق، وتعديل الطول والوسط من غير ما تخرب شكل القطعة." }
+      ]},
+      { title: "المستوى الثالث: التنفيذ", lessons: [
+        { id: "s7", title: "القص وتجهيز القماش", mins: 13, desc: "غسل القماش، فرده، تثبيت الباترون، والقص من غير ما القماش يتحرك." },
+        { id: "s8", title: "الحبك والتشطيب", mins: 17, desc: "أنواع الدرزات، تنضيف الحواف، والكوي في كل مرحلة." },
+        { id: "s9", title: "تنفيذ جيبة كاملة", mins: 25, desc: "من أول درزة لآخر خياطة، قطعة كاملة تلبسها في الآخر." },
+        { id: "s10", title: "سحابات وأزرار وتشطيبات", mins: 15, desc: "تركيب السحاب المخفي، العراوي والأزرار، وأشهر المشاكل وحلولها." }
+      ]}
+    ]
+  }
+];
+
 /* ===== منصة الطلاب ===== */
 const S = NA.state;
 const root = document.getElementById("root");
@@ -2114,7 +2195,8 @@ function coursePage(id) {
       <div class="hud" style="margin-top:14px">
         <span class="chip">${NA.ar(lessons.length)} درس</span>
         <span class="chip">${c.price ? NA.ar(c.price) + " جنيه" : "مجانًا"}</span>
-        ${isLevels ? `<span class="chip y">🎮 بالمستويات</span>` : ""}
+        ${c.status === "draft" ? `<span class="chip">مسودة — للمراجعة</span>` : ""}
+        ${isLevels ? `<span class="chip y">بالمستويات</span>` : ""}
         ${S.user && NA.enrolled(c.id) ? `<span class="chip g">تقدمك ${NA.ar(pct)}٪</span>` : (c.price ? `<span class="chip g">احجز مكانك</span>` : `<span class="chip g">أول درس مجاني</span>`)}
       </div>
       ${S.user && NA.enrolled(c.id) ? `<div class="xpbar" style="margin-top:12px;max-width:420px"><i style="width:${pct}%"></i></div>`
@@ -2127,7 +2209,7 @@ function coursePage(id) {
       <h2 style="font-size:20px;margin:22px 0 12px">${isLevels ? "المستويات" : "محتوى الكورس"}</h2>
       ${isLevels ? skillTree(c.id, lessons, done, S.user && NA.enrolled(c.id)) : lessons.map((l, i) => `<a class="lrow" href="#/lesson/${c.id}/${l.id}">
           <span class="lnum">${done.includes(l.id) ? "✓" : NA.ar(i + 1)}</span>
-          <span class="ltxt"><b>${NA.esc(l.title)}</b><i>${NA.esc(l.unitTitle || "")} · ${NA.ar(l.mins || 10)} دقيقة</i></span>
+          <span class="ltxt"><b>${NA.esc(l.title)}</b><i>${NA.esc(l.unitTitle || "")} · ${NA.ar(l.mins || 10)} دقيقة</i>${l.desc ? `<em class="ldesc">${NA.esc(l.desc)}</em>` : ""}</span>
           ${i === 0 && firstFree ? `<span class="chip g">مجاني</span>` : ""}
         </a>`).join("")}
       ${pct >= 100 ? `<div class="lock" style="margin-top:20px"><b>مبروك، خلّصت الكورس 🎉</b><p class="muted small">تقدر تطلع شهادتك باسمك دلوقتي.</p><a class="btn gold" href="#/cert/${c.id}">اطلع الشهادة</a></div>` : ""}
