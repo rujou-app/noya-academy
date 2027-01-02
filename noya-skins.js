@@ -30,10 +30,11 @@
   #skinPick .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
   #skinPick .opt{background:#fff;border:1.5px solid #E9E1D3;border-radius:20px;padding:20px;cursor:pointer;text-align:right;font:inherit;transition:transform .16s,box-shadow .2s,border-color .2s}
   #skinPick .opt:hover{transform:translateY(-3px);border-color:#FF6933;box-shadow:0 22px 40px -30px rgba(58,31,99,.6)}
-  #skinPick .sw{display:flex;gap:6px;margin-bottom:14px}
-  #skinPick .sw span{width:34px;height:34px;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
-  #skinPick .opt b{display:block;font-family:"Reem Kufi",system-ui;font-size:18px;color:#241B33;margin-bottom:6px}
-  #skinPick .opt i{font-style:normal;font-size:13.5px;color:#6E6780;line-height:1.75;display:block}
+  #skinPick .opt{display:block!important;width:100%;box-sizing:border-box;text-align:right!important}
+  #skinPick .sw{display:flex!important;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  #skinPick .sw span{display:block;width:34px;height:34px;border-radius:10px;border:1px solid rgba(0,0,0,.08);flex:0 0 auto}
+  #skinPick .opt b{display:block!important;width:auto!important;float:none!important;font-family:"Reem Kufi",system-ui;font-size:18px;color:#241B33;margin:0 0 6px;line-height:1.4;text-align:right}
+  #skinPick .opt i{display:block!important;float:none!important;font-style:normal;font-size:13.5px;color:#6E6780;line-height:1.75;width:auto!important;text-align:right}
   #skinPick .foot{margin-top:24px;font-size:12.5px;color:#6E6780}
   #skinBtn{position:fixed;inset-inline-start:16px;inset-block-end:16px;z-index:9000;border-radius:999px;padding:10px 18px;
     font-family:"IBM Plex Sans Arabic",system-ui;font-size:13px;font-weight:600;cursor:pointer;background:#fff;
