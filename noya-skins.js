@@ -85,3 +85,88 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
+/* ===== طبقة الحركة والإحساس البريميوم ===== */
+(function () {
+  var CSS = `
+  @keyframes nxIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes nxPop{0%{opacity:0;transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:none}}
+  @keyframes nxSheen{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+  @keyframes nxGlow{0%,100%{box-shadow:0 18px 40px -30px rgba(78,45,127,.7)}50%{box-shadow:0 26px 60px -30px rgba(255,105,51,.55)}}
+  @keyframes nxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  #skinPick .brandline{animation:nxPop .6s cubic-bezier(.2,.9,.3,1.3) both}
+  #skinPick h2{animation:nxIn .5s .12s both}
+  #skinPick p.lead{animation:nxIn .5s .2s both}
+  #skinPick .opt{animation:nxIn .5s both;will-change:transform}
+  #skinPick .opt:nth-child(1){animation-delay:.28s}
+  #skinPick .opt:nth-child(2){animation-delay:.38s}
+  #skinPick .opt:nth-child(3){animation-delay:.48s}
+  #skinPick .opt:active{transform:scale(.985)}
+  #skinPick .opt .sw span{transition:transform .25s ease}
+  #skinPick .opt:hover .sw span:nth-child(2){transform:translateY(-3px)}
+  #skinPick .foot{animation:nxIn .5s .6s both}
+  body.nx-ready main,body.nx-ready #root{animation:nxIn .42s cubic-bezier(.2,.8,.3,1) both}
+  body.nx-route main,body.nx-route #root{animation:nxIn .32s cubic-bezier(.2,.8,.3,1) both}
+  .ccard,.lrow,.lvl,.tcard,.post,.card{transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease,border-color .22s ease}
+  .ccard:hover,.lrow:hover,.lvl:hover,.tcard:hover{transform:translateY(-3px);box-shadow:0 26px 44px -34px rgba(58,31,99,.65)}
+  .btn{transition:transform .16s ease,box-shadow .22s ease,background .2s ease}
+  .btn:active{transform:scale(.97)}
+  .btn.gold{background-size:200% 100%;animation:nxSheen 6s linear infinite}
+  .hud .chip,.stat,.badge{transition:transform .2s ease}
+  .hud .chip:hover{transform:translateY(-2px)}
+  .lvlcard{animation:nxGlow 5s ease-in-out infinite}
+  .torb{transition:transform .25s ease}
+  .tnode:hover .torb{transform:scale(1.08)}
+  .nx-share{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0;padding:16px 18px;
+    border:1px solid var(--line,#E9E1D3);border-radius:18px;background:var(--card,#fff)}
+  .nx-share b{font-family:"Reem Kufi",system-ui;color:var(--purple,#4E2D7F)}
+  .nx-share input{flex:1;min-width:220px;border:1px solid var(--line,#E9E1D3);border-radius:12px;padding:10px 12px;
+    font-family:inherit;font-size:12.5px;direction:ltr;color:var(--muted,#6C7385);background:transparent}
+  .nx-toast{position:fixed;inset-inline:0;inset-block-end:84px;margin:auto;width:max-content;z-index:9500;
+    background:#241B33;color:#fff;border-radius:999px;padding:10px 20px;font-size:13px;animation:nxIn .25s both}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  `;
+  function style(){ if(document.getElementById("nxMotion")) return; var s=document.createElement("style"); s.id="nxMotion"; s.textContent=CSS; document.head.appendChild(s); }
+
+  function toast(msg){
+    var t=document.createElement("div"); t.className="nx-toast"; t.textContent=msg; document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 1800);
+  }
+
+  /* انتقال ناعم بين الصفحات */
+  var lastHash = location.hash;
+  window.addEventListener("hashchange", function(){
+    if (location.hash === lastHash) return;
+    lastHash = location.hash;
+    document.body.classList.remove("nx-route");
+    void document.body.offsetWidth;
+    document.body.classList.add("nx-route");
+    setTimeout(function(){ document.body.classList.remove("nx-route"); }, 420);
+  });
+
+  /* زر مشاركة الشهادة على صفحة الشهادة */
+  function certShare(){
+    var m = location.hash.match(/^#\/cert\/(.+)$/); if (!m) return;
+    if (document.querySelector(".nx-share")) return;
+    var box = document.querySelector("#root main .wrap, #root .wrap"); if (!box) return;
+    var link = location.origin + location.pathname + "#/verify?c=" + encodeURIComponent(m[1]);
+    var d = document.createElement("div"); d.className = "nx-share";
+    d.innerHTML = '<b>شارك شهادتك</b><input readonly value="' + link.replace(/"/g,'&quot;') + '">' +
+      '<button class="btn ghost sm" type="button">انسخ الرابط</button>';
+    d.querySelector("button").onclick = function(){
+      var inp = d.querySelector("input");
+      try { inp.select(); document.execCommand("copy"); toast("اتنسخ ✅ ابعتيه لأي حد"); }
+      catch(e){ toast("اختار الرابط وانسخه"); }
+    };
+    box.appendChild(d);
+  }
+
+  function boot(){
+    style();
+    document.body.classList.add("nx-ready");
+    setTimeout(function(){ document.body.classList.remove("nx-ready"); }, 600);
+    setTimeout(certShare, 900);
+    setInterval(certShare, 1500);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
