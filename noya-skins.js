@@ -81,7 +81,7 @@
     style();
     var s = saved();
     if (s && SKINS.some(function (x) { return x.id === s; })) { apply(s); chip(); }
-    else { apply("cream"); overlay(); }
+    else { apply("navy"); overlay(); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
@@ -169,5 +169,190 @@
     setTimeout(certShare, 900);
     setInterval(certShare, 1500);
   }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+
+/* ===== مساعد نويا: خانة عايمة + ردود من بيانات الموقع الحقيقية ===== */
+(function () {
+  var WORKER_URL = ""; /* لما يجهز Worker على Cloudflare نحط رابطه هنا، وبعدها الردود بتيجي من الذكاء الاصطناعي */
+  var PHONE = "01152080027";
+  var CSS = `
+  #nxBotBtn{position:fixed;inset-inline-end:18px;inset-block-end:18px;z-index:9200;width:58px;height:58px;border-radius:50%;
+    border:0;cursor:pointer;display:grid;place-items:center;font-family:"Reem Kufi",system-ui;font-size:22px;
+    background:linear-gradient(140deg,var(--orange,#FF6933),var(--orange-2,#FF8A5C));color:#fff;
+    box-shadow:0 16px 34px -16px rgba(255,105,51,.85);transition:transform .2s ease}
+  #nxBotBtn:hover{transform:translateY(-3px) scale(1.04)}
+  #nxBotBtn.on{background:var(--card,#fff);color:var(--purple,#4E2D7F);border:1.5px solid var(--line-2,#2E3B58)}
+  #nxBot{position:fixed;inset-inline-end:18px;inset-block-end:86px;z-index:9201;width:min(372px,calc(100vw - 36px));
+    height:min(560px,calc(100vh - 140px));display:none;flex-direction:column;overflow:hidden;
+    background:var(--card,#fff);color:var(--text,#1C2233);border:1px solid var(--line,#E9E1D3);border-radius:22px;
+    box-shadow:0 34px 70px -40px rgba(10,20,40,.75);font-family:"IBM Plex Sans Arabic",system-ui;direction:rtl}
+  #nxBot.on{display:flex;animation:nxIn .28s cubic-bezier(.2,.8,.3,1) both}
+  #nxBot .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line,#E9E1D3)}
+  #nxBot .hd i{width:34px;height:34px;border-radius:12px;background:linear-gradient(140deg,var(--purple,#4E2D7F),var(--orange,#FF6933));
+    color:#fff;display:grid;place-items:center;font-style:normal;font-family:"Reem Kufi",system-ui;font-size:17px}
+  #nxBot .hd b{font-family:"Reem Kufi",system-ui;font-size:15px;color:var(--purple,#4E2D7F);display:block;line-height:1.3}
+  #nxBot .hd span{font-size:11.5px;color:var(--muted,#6C7385)}
+  #nxBot .hd button{margin-inline-start:auto;border:0;background:transparent;color:var(--muted,#6C7385);font-size:18px;cursor:pointer}
+  #nxBot .msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  #nxBot .m{max-width:86%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.85;animation:nxIn .22s both}
+  #nxBot .m.bot{background:var(--paper-2,#F5F1E8);border:1px solid var(--line,#E9E1D3);border-start-start-radius:6px;align-self:flex-start}
+  #nxBot .m.me{background:linear-gradient(140deg,var(--orange,#FF6933),var(--orange-2,#FF8A5C));color:#fff;border-end-end-radius:6px;align-self:flex-end}
+  #nxBot .m a{color:var(--purple,#4E2D7F);text-decoration:underline;font-weight:600}
+  #nxBot .quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+  #nxBot .quick button{border:1px solid var(--line,#E9E1D3);background:transparent;color:var(--text,#1C2233);
+    border-radius:999px;padding:6px 11px;font:inherit;font-size:11.5px;cursor:pointer}
+  #nxBot .quick button:hover{border-color:var(--orange,#FF6933);color:var(--orange,#FF6933)}
+  #nxBot form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line,#E9E1D3)}
+  #nxBot input{flex:1;border:1px solid var(--line,#E9E1D3);background:transparent;color:var(--text,#1C2233);
+    border-radius:999px;padding:11px 15px;font:inherit;font-size:13px}
+  #nxBot input:focus{outline:none;border-color:var(--orange,#FF6933)}
+  #nxBot .send{border:0;border-radius:50%;width:42px;height:42px;cursor:pointer;color:#fff;
+    background:linear-gradient(140deg,var(--orange,#FF6933),var(--orange-2,#FF8A5C));font-size:16px}
+  #nxBot .lead{display:grid;gap:8px;padding:12px;border-top:1px solid var(--line,#E9E1D3)}
+  #nxBot .lead input{border-radius:12px}
+  #nxBot .lead button{border:0;border-radius:12px;padding:11px;font:inherit;font-weight:600;cursor:pointer;
+    background:linear-gradient(140deg,var(--orange,#FF6933),var(--orange-2,#FF8A5C));color:#fff}
+  @media(max-width:520px){#nxBot{inset-inline:10px;width:auto;inset-block-end:80px;height:min(74vh,600px)}}
+  `;
+  function style(){ if(document.getElementById("nxBotCSS")) return; var s=document.createElement("style"); s.id="nxBotCSS"; s.textContent=CSS; document.head.appendChild(s); }
+
+  function courses(){
+    var st = (window.NA && NA.state && NA.state.courses) || [];
+    return st.filter(function(c){ return c.status !== "draft"; });
+  }
+  function price(c){ return c.price ? NA.ar(c.price) + " جنيه" : "مجانًا"; }
+  function courseList(){ return courses().map(function(c){ return c.title + " — " + price(c) + " · " + NA.ar(NA.lessonCount(c)) + " درس"; }).join(" · "); }
+
+  function findCourse(q){
+    var list = courses(), best = null, score = 0;
+    list.forEach(function(c){
+      var t = (c.title || "") + " " + (c.subject || "") + " " + (c.tagline || "");
+      var n = 0;
+      q.split(/\s+/).forEach(function(w){ if (w.length > 2 && t.indexOf(w) !== -1) n++; });
+      if (n > score) { score = n; best = c; }
+    });
+    return score > 0 ? best : null;
+  }
+
+  /* الردود: كلها من بيانات الموقع الحقيقية، ومفيش أي اختراع */
+  function answer(q){
+    var s = q.replace(/[أإآ]/g,"ا").toLowerCase();
+    var has = function(){ for (var i=0;i<arguments.length;i++) if (s.indexOf(arguments[i]) !== -1) return true; return false; };
+    var c = findCourse(s);
+
+    if (has("سعر","بكام","تمن","فلوس","ادفع","دفع","كاش")) {
+      if (c) return "«" + c.title + "» سعره " + price(c) + ". الحجز بيتم من صفحة الكورس، وبعد ما تحجز بيوصلك رقم المحفظة، تبعت صورة التحويل، ونأكد الحجز يدويًا وبعدها الكورس بيفتح كامل.";
+      var paid = courses().filter(function(x){ return x.price; });
+      return paid.length
+        ? "الأسعار الحالية: " + courseList() + ". مفيش أي خصم أو عرض تاني غير المكتوب ده."
+        : "مفيش كورسات مدفوعة منشورة دلوقتي، والموجود مجاني. أول ما ينزل كورس مدفوع هتلاقي سعره مكتوب على صفحته.";
+    }
+    if (has("سجل","تسجيل","اشترك","انضم","احجز","حجز")) {
+      return "التسجيل بسيط: تدخل بحساب جوجل، تختار الكورس، تدوس «احجز مكانك»، تبعتلنا اسمك ورقمك، وبعدها بيوصلك رقم المحفظة وتبعت صورة التحويل. بنأكد الحجز يدويًا وبعدها الكورس بيفتح على حسابك.";
+    }
+    if (has("شهاد","شهاده","شهادة","كود","تحقق")) {
+      return "الشهادة بتتفتح بعد ما تخلّص دروس الكورس كلها، وبتطلع باسمك، وفيها كود تحقق أي حد يقدر يتأكد منه من صفحة التحقق. الشهادة باسم نويا أكاديمي.";
+    }
+    if (has("مستوي","مستوى","مرحله","مرحلة","مبتدئ")) {
+      var lv = courses().filter(function(x){ return x.kind === "levels"; });
+      if (lv.length) return "«" + lv[0].title + "» مقسّم مستويات متتابعة، وكل مستوى بيفتح اللي بعده. تقدر تشوف المستويات كلها على صفحة الكورس.";
+      return "الكورسات مقسّمة دروس متتابعة، وكل درس بيفتح اللي بعده.";
+    }
+    if (has("كورس","كورسات","بتعلم","اتعلم","عندك","موجود")) {
+      if (c) return "أيوه، «" + c.title + "» موجود: " + price(c) + " · " + NA.ar(NA.lessonCount(c)) + " درس. " + (c.tagline || "");
+      var list = courses();
+      if (list.length) return "اللي موجود دلوقتي على المنصة: " + courseList() + ". تحب أقولك تفاصيل أنهي واحد؟";
+      return "الكورسات المدفوعة لسه بتتجهز. في الوقت ده عندك فيديوهات مجانية كاملة وامتحانات سريعة تقدر تبدأ بيها.";
+    }
+    if (has("مدرس","مدرّس","معلم","كورس بتاعي","اعمل كورس","انشر")) {
+      return "لو عايز تنشر كورسك، في صفحة «منصة المدرسين» تقدم طلبك، ونراجع الكورس قبل النشر، وبتشوف أرباحك ونسبة المنصة من لوحتك. نسبة المنصة ٢٠٪.";
+    }
+    if (has("مجاني","مجانا","ببلاش","فيديوهات")) {
+      return "في قسم «كورسات مجانية» فيديوهات كاملة مجانًا، مش محتاجة دفع ولا حجز.";
+    }
+    if (has("امتحان","امتحانات","كويز","اختبر")) {
+      return "في قسم «امتحانات» تقدر تعمل امتحان سريع بالوقت وتشوف نتيجتك وغلطاتك.";
+    }
+    if (has("تواصل","رقم","واتس","اتصل","مساعده","مساعدة","دعم")) {
+      return "تقدر تكلمنا على " + PHONE + ". لو سؤالك مش عن الكورسات، اكتب اسمك ورقمك وأنا أوصلهم لهيام وهي ترجعلك.";
+    }
+    if (has("مين","نويا","مين انت","انت مين")) {
+      return "نويا أكاديمي منصة كورسات عربية، أسستها هيام أيمن الطوخي. الكورسات كلها بتراجع قبل النشر.";
+    }
+    if (c) return "«" + c.title + "»: " + price(c) + " · " + NA.ar(NA.lessonCount(c)) + " درس. " + (c.tagline || "") + " تحب تحجز ولا تشوف الدروس الأول؟";
+    return null; /* مش عارف */
+  }
+
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+
+  function build(){
+    if (document.getElementById("nxBot")) return;
+    style();
+    var btn = el("button"); btn.id="nxBotBtn"; btn.type="button"; btn.setAttribute("aria-label","مساعد نويا"); btn.textContent="؟";
+    var box = el("div"); box.id="nxBot";
+    box.innerHTML =
+      '<div class="hd"><i>ن</i><div><b>مساعد نويا</b><span>اسألني عن الكورسات والأسعار والتسجيل</span></div>' +
+      '<button type="button" aria-label="إغلاق">×</button></div>' +
+      '<div class="msgs" id="nxMsgs"></div>' +
+      '<div class="quick" id="nxQuick">' +
+        '<button type="button">إيه الكورسات الموجودة؟</button>' +
+        '<button type="button">الأسعار كام؟</button>' +
+        '<button type="button">أشترك إزاي؟</button>' +
+        '<button type="button">الشهادة إزاي؟</button>' +
+      '</div>' +
+      '<form id="nxForm"><input id="nxQ" placeholder="اكتب سؤالك بالعامية…" autocomplete="off"><button class="send" type="submit" aria-label="ابعت">↑</button></form>';
+    document.body.appendChild(btn); document.body.appendChild(box);
+
+    var msgs = box.querySelector("#nxMsgs");
+    function push(text, who){
+      var m = el("div", "m " + (who === "me" ? "me" : "bot"), text);
+      msgs.appendChild(m); msgs.scrollTop = msgs.scrollHeight; return m;
+    }
+    function leadForm(){
+      var f = el("div", "lead");
+      f.innerHTML = '<input id="nxName" placeholder="اسمك"><input id="nxContact" placeholder="رقمك أو إيميلك" dir="ltr">' +
+        '<button type="button" id="nxSend">ابعتلهيام</button>';
+      msgs.appendChild(f); msgs.scrollTop = msgs.scrollHeight;
+      f.querySelector("#nxSend").onclick = function(){
+        var n = f.querySelector("#nxName").value.trim(), c = f.querySelector("#nxContact").value.trim();
+        if (!n || !c) { push("محتاج الاسم ووسيلة تواصل عشان أقدر أوصلهم.", "bot"); return; }
+        var payload = { name: n, contact: c, note: "", createdAt: new Date().toISOString(), page: location.hash || "#/" };
+        try {
+          var FS = NA._fs, db = NA.db;
+          if (FS && db) FS.addDoc(FS.collection(db, "assistant_leads"), payload).catch(function(){ localLead(payload); });
+          else localLead(payload);
+        } catch(e) { localLead(payload); }
+        f.remove();
+        push("تمام " + n + "، وصلني. هيام هترجعلك على " + c + " في أقرب وقت.", "bot");
+      };
+    }
+    function localLead(p) {
+      try { var a = JSON.parse(localStorage.getItem("noya.leads") || "[]"); a.push(p); localStorage.setItem("noya.leads", JSON.stringify(a)); } catch(e) {}
+    }
+
+    function respond(q){
+      push(q, "me");
+      var a = answer(q);
+      if (a) { push(a, "bot"); return; }
+      push("السؤال ده مش عندي إجابة مؤكدة له من بيانات المنصة، ومش هخترع لك معلومة. لو تحب، سيبلي اسمك ورقمك وأنا أوصلهم لهيام وهي ترجعلك.", "bot");
+      leadForm();
+    }
+
+    btn.onclick = function(){
+      box.classList.toggle("on"); btn.classList.toggle("on", box.classList.contains("on"));
+      if (box.classList.contains("on") && !msgs.dataset.init) {
+        msgs.dataset.init = "1";
+        push("أهلًا بيك في نويا 👋 أنا مساعد المنصة. اسألني عن أي كورس، سعره، إزاي تشترك، أو الشهادة.", "bot");
+      }
+    };
+    box.querySelector(".hd button").onclick = function(){ box.classList.remove("on"); btn.classList.remove("on"); };
+    box.querySelector("#nxForm").onsubmit = function(e){ e.preventDefault(); var i=box.querySelector("#nxQ"); var v=i.value.trim(); if(!v) return; i.value=""; respond(v); };
+    Array.prototype.forEach.call(box.querySelectorAll(".quick button"), function(b){
+      b.onclick = function(){ respond(b.textContent); };
+    });
+  }
+
+  function boot(){ style(); setTimeout(build, 700); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
