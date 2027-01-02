@@ -1092,6 +1092,7 @@ body{background:var(--paper);color:var(--text);font-size:16.5px;line-height:1.9}
 .panel,.foot,.cta{background:var(--paper-2)}
 
 </style>
+<style>[data-skin="navy"] .brand-logo{content:url("noya-logo-horizontal-white.svg")}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1552,8 +1553,7 @@ NA.applyTeacher = async function (obj) {
 };
 
 /* ---------- الهيدر والفوتر ---------- */
-NA.logo = (light) => `<a class="brand" href="./">
-  <span class="brand-txt"><b>نويا أكاديمي</b><i>NOYA ACADEMY</i></span></a>`;
+NA.logo = (light) => `<a class="brand" href="./"><img class="brand-logo" src="noya-logo-horizontal.svg" alt="نويا أكاديمي" style="height:38px;width:auto;display:block"></a>`;
 
 NA.avatar = function () {
   if (!NA.state.user) return `<button class="btn gold sm" onclick="NA.signIn()">دخول بحساب جوجل</button>`;
