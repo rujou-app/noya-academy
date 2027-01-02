@@ -148,6 +148,7 @@
   function certShare(){
     var m = location.hash.match(/^#\/cert\/(.+)$/); if (!m) return;
     if (document.querySelector(".nx-share")) return;
+    if (document.body.innerText.indexOf("الشهادة لسه مقفولة") !== -1) return;
     var box = document.querySelector("#root main .wrap, #root .wrap"); if (!box) return;
     var link = location.origin + location.pathname + "#/verify?c=" + encodeURIComponent(m[1]);
     var d = document.createElement("div"); d.className = "nx-share";
